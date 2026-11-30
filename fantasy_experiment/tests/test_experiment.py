@@ -292,3 +292,19 @@ class TestBalanceBreakdown(unittest.TestCase):
         self.assertAlmostEqual(row.Share_Differ, sub.Differ.mean())
         self.assertAlmostEqual(row.Gain_When_Differ, sub.loc[sub.Differ, "Holdout_Gain"].mean())
         self.assertLessEqual(row.Share_Differ_CI_low, row.Share_Differ)
+
+
+class TestWeeklyTheory(unittest.TestCase):
+    def test_exact_mean_and_sd_with_heavy_clipping(self):
+        from fantasy_experiment.model import weekly_theory
+        players = pd.DataFrame({"Player": ["low", "high"], "Mean_PPG": [5.0, 40.0],
+                                "Std_PPG": [10.0, 12.0], "Avail": [0.8, 0.9], "Games": [3, 4]})
+        n = 200_000
+        totals = simulate_weekly_totals(players, n, np.random.default_rng(11))
+        th = weekly_theory(players)
+        for name in ("low", "high"):
+            mean_t, sd_t = th.loc[name, "Theory_Mean"], th.loc[name, "Theory_SD"]
+            self.assertLess(abs(totals[name].mean() - mean_t), 4 * sd_t / math.sqrt(n))
+            self.assertAlmostEqual(totals[name].std() / sd_t, 1.0, delta=0.01)
+        # clipping matters for "low": the unclipped mean would be 3 * 0.8 * 5 = 12
+        self.assertGreater(th.loc["low", "Theory_Mean"], 12.0 + 3.0)

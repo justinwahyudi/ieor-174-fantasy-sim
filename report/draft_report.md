@@ -54,6 +54,20 @@ players by average fantasy points plus a small random disagreement
 (Normal(0, 2) points per team and player). The draft runs 13 rounds, giving 78
 players and 13 per team.
 
+**Leagues and players used.**
+- *Example league* (one seeded draft, seed 42): used for the single-league
+  runs and the main matchup. Its 6 rosters are listed in Appendix A, and every
+  player's inputs are in `outputs/league_example.csv`. Its 78 players come
+  from all 30 NBA teams. Average fantasy points per game played range from
+  30.5 to 64.6 (median 37.2). Availability ranges from 0.61 to 1.00 (median
+  0.90). Games in the experiment week range from 2 to 5.
+- *50 leagues* (Experiment 1 headline): 50 independent drafts from the same
+  pool. Only 97 different players appear across the 50 leagues: 60 are drafted
+  in every league, and 12 in 5 leagues or fewer. So the leagues differ mainly in
+  which team each player goes to, not in which players are in the league.
+  All rosters are in `outputs/leagues_rosters.csv`, and how often each player
+  was drafted is in `outputs/leagues_player_counts.csv`.
+
 **Decision.** A team starts 10 of its 13 players (5 is also tested). The
 opponent's lineup is fixed at its 10 (or 5) players with the highest expected
 weekly points. Two ways to choose our lineup:
@@ -101,12 +115,25 @@ independent child generator per league. Run instructions are in `README.md`.
   (0.342, 0.361), n = 10,000. The theoretical value is inside the CI. Source:
   `python run_matchup.py`.
 - **Convergence.** The CI half-width of the P(win) estimate shrinks like
-  1/sqrt(n) (`outputs/convergence.png`). [FILL IN: fitted slope on the
-  log-log plot, expected about -0.5.]
-- **Real-data check.** The simulated mean weekly total of a lineup should
-  match the exact formula (sum of mean x availability x games). [FILL IN:
-  re-run this check on the current rosters and report the simulated mean, the
-  formula value, and the z-score.]
+  1/sqrt(n). On the toy example, from n = 100 to n = 1,000,000, the fitted
+  log-log slope is -0.496 (theory: -0.5). At n = 1,000,000 the estimate is
+  0.3567 against a theoretical 0.3560. Sources: `outputs/convergence.png`,
+  `outputs/convergence.csv`, `outputs/convergence_summary.csv`
+  (`python convergence_plot.py`).
+- **Real-data check.** For every player in the example league, the simulated
+  mean and SD of the weekly total (n = 200,000) are compared with their exact
+  values under the model (including the clip at 0). Here
+  z = (simulated mean - exact mean) / (exact SD / sqrt(n)).
+  - Players: |z| > 1.96 for 3 of 78 (3.8%; about 5% expected by chance),
+    largest |z| = 2.39. Simulated SDs are within 0.37% of the exact SDs.
+  - Each team's 10-man points-pick lineup: |z| between 0.06 and 1.26;
+    simulated SDs within 0.1% of exact.
+  - The clip at 0 adds at most 0.12 points to any player's expected weekly
+    total (`Clip_Effect` column), so the points pick (which ignores clipping)
+    is effectively exact.
+
+  Sources: `outputs/validation_players.csv`, `outputs/validation_lineups.csv`
+  (`python -m fantasy_experiment.validate_model`).
 - **Winner's curse check.** In a synthetic test where all lineups are truly
   equal (true gain 0), the in-sample gain of the best-looking lineup was
   +0.0033 with a CI that excluded 0. The held-out gain was -0.0001, CI
@@ -115,8 +142,8 @@ independent child generator per league. Run instructions are in `README.md`.
   2 and 3 at n = 200,000, the picks differed in 7 of 30 decisions for every
   seed, and the held-out gain was above 0 in all 7 for every seed. Source:
   `outputs/exp1_robustness_summary.csv`.
-- **Automated tests.** 22 unit tests cover the model, lineups, draft, matchup
-  selection and summaries.
+- **Automated tests.** 23 unit tests cover the model (including the exact
+  weekly mean and SD), lineups, draft, matchup selection and summaries.
 
 ## 5. Experiment 1 results
 
@@ -171,6 +198,12 @@ over a season of about 20 weeks.]
 - **Fixed opponent.** The opponent does not react to our choice.
 - **Synthetic leagues.** Rosters come from a simulated draft, not real leagues.
   A given league can be reproduced only for a fixed pool of players.
+- **Leagues share most of their players.** Only 97 different players appear
+  across the 50 leagues, and 60 of them are in every league
+  (`outputs/leagues_player_counts.csv`). The 50 leagues therefore show how
+  results vary when the same players are split among teams differently. They
+  say little about leagues with a different player pool (e.g. deeper rosters
+  or more teams).
 - **One week.** All results are for Jan 12-18, 2026.
 
 [FILL IN: which limitation you think matters most, and why.]
@@ -186,9 +219,35 @@ over a season of about 20 weeks.]
 - **A second week.** Repeat Experiment 1 on a week not used for estimation,
   and compare the model's predictions with what actually happened (backtest).
   [FILL IN: which week.]
-- **Convergence plots on real data** and the real-data mean check from
-  Section 4.
+- **Convergence plots on real data** (the convergence check above uses the
+  toy example).
 - **Final report and 10-minute video,** due Dec 16, 2026.
 
 [FILL IN: anything from the presentation feedback (Nov 30 / Dec 2) you want
 to address.]
+
+---
+
+## Appendix A. Example league (seed-42 draft)
+
+Rosters in draft order. "Starters" are each team's 10 players with the highest
+expected weekly points (the points pick), and "Bench" are the other 3. Source:
+`outputs/league_example.csv`, which also gives each player's NBA team, mean,
+SD, availability, games that week and draft pick. The full pick-by-pick
+order is in `outputs/draft_order.csv`.
+
+| Team | Starters (points pick) | Bench |
+|---|---|---|
+| T1 | Nikola Jokić, Deni Avdija, James Harden, Karl-Anthony Towns, Amen Thompson, Brandon Ingram, Ivica Zubac, Josh Hart, DeMar DeRozan, OG Anunoby | Paolo Banchero, Jalen Duren, Anthony Black |
+| T2 | Luka Dončić, Alperen Sengun, Anthony Edwards, Devin Booker, Pascal Siakam, Trey Murphy III, Alex Sarr, Chet Holmgren, VJ Edgecombe, Immanuel Quickley | Desmond Bane, Dillon Brooks, Jerami Grant |
+| T3 | Tyrese Maxey, Donovan Mitchell, Jamal Murray, Kevin Durant, Michael Porter Jr., De'Aaron Fox, Bam Adebayo, Dyson Daniels, Norman Powell, Nic Claxton | Jaren Jackson Jr., Jarrett Allen, CJ McCollum |
+| T4 | Shai Gilgeous-Alexander, Jaylen Brown, Scottie Barnes, LaMelo Ball, Keyonte George, Cooper Flagg, Nikola Vučević, Payton Pritchard, P.J. Washington, Jabari Smith Jr. | Victor Wembanyama, Rudy Gobert, Santi Aldama |
+| T5 | Cade Cunningham, Josh Giddey, Evan Mobley, Lauri Markkanen, Derrick White, Mikal Bridges, Russell Westbrook, Nickeil Alexander-Walker, Kon Knueppel, Naz Reid | Giannis Antetokounmpo, Zion Williamson, Ryan Rollins |
+| T6 | Jalen Johnson, Kawhi Leonard, Jalen Brunson, Stephen Curry, Julius Randle, Miles Bridges, Jimmy Butler III, Onyeka Okongwu, Shaedon Sharpe, Donovan Clingan | Stephon Castle, Kyshawn George, Andrew Wiggins |
+
+**Main matchup.** The rule fixed before simulation (the two teams with the
+closest expected weekly totals) picks T2 vs T4: expected totals 1329.1 vs 1331.4.
+T2 chooses its lineup and T4's lineup is fixed. Both selection rules pick
+the same lineup, with held-out P(win) 0.497. Across all 30 ordered pairs in
+this league, the picks differ in 7. Sources: `outputs/exp1_lineups.csv`,
+`outputs/exp1_pairs.csv`.

@@ -17,7 +17,7 @@ Toy-data stages (validated against theory):
 
 ```
 python run_matchup.py            # Team X vs Team Y: theory vs simulation
-python convergence_plot.py       # saves outputs/convergence.png
+python convergence_plot.py       # outputs/convergence.png, convergence.csv, convergence_summary.csv (slope)
 ```
 
 Fantasy experiment (`fantasy_experiment/`):
@@ -32,6 +32,8 @@ python -m fantasy_experiment.run_exp1 --week-start 2026-01-12 --week-end 2026-01
 python -m fantasy_experiment.run_exp1_pairs --week-start 2026-01-12 --week-end 2026-01-18  # all 30 ordered pairs
 python -m fantasy_experiment.run_exp1_robustness --week-start 2026-01-12 --week-end 2026-01-18  # seeds x n (about 2 min)
 python -m fantasy_experiment.run_exp1_leagues --week-start 2026-01-12 --week-end 2026-01-18    # 50 leagues, k=10 and 5 (35-75 min, depends on machine load)
+python -m fantasy_experiment.validate_model --week-start 2026-01-12 --week-end 2026-01-18  # simulated vs exact mean/SD: outputs/validation_*.csv
+python -m fantasy_experiment.league_rosters --week-start 2026-01-12 --week-end 2026-01-18  # who was drafted: outputs/league_example.csv, leagues_*.csv
 python -m fantasy_experiment.exp1_balance       # breakdown by matchup balance: outputs/exp1_balance.{csv,png} (seconds; reads the 50-league output)
 # any script takes --starters K (default 10); run_exp1_leagues takes several, e.g. --starters 10 5
 
@@ -173,6 +175,10 @@ pick, league-bootstrap CIs).
   flips, while real absences come in streaks.
 - Normal scores ignore skew and correlation between teammates.
 - The opponent's lineup is fixed.
+- The 50 leagues share most of their players: only 97 different players are
+  drafted across them, and 60 are in every league
+  (`outputs/leagues_player_counts.csv`). They show variation in how players
+  are split among teams, not in the player pool itself.
 - A given league is reproducible only for a fixed pool of players: the draft
   noise array is sized by the pool, so adding or removing any eligible player
   reshuffles every team's board.

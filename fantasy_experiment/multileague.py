@@ -132,3 +132,15 @@ def balance_breakdown(detail, rng, edges=BALANCE_EDGES, n_boot=10_000):
                     np.percentile(bb, [2.5, 97.5]) if len(bb) else (np.nan, np.nan))
             rows.append(row)
     return pd.DataFrame(rows)
+
+
+def draft_leagues(est, rng, n_leagues):
+    """Re-create the drafts of run_leagues(est, rng, n_leagues, ...) without simulating.
+
+    Each league's child generator is used first by the draft in run_league, so
+    spawning the same children and drafting gives the same rosters.
+    Returns League, Pick, Round, Team, Player, Mean_PPG, Board_Value.
+    """
+    return pd.concat([snake_draft(est, child).assign(League=i)
+                      for i, child in enumerate(rng.spawn(n_leagues), start=1)],
+                     ignore_index=True)
