@@ -18,9 +18,9 @@ prefer a safer lineup.
 lead to different decisions than choosing by expected fantasy points, and if
 so, how much does it help?
 
-In my own head-to-head league, I [lost a close matchup / found myself as the
-underdog] after starting the players with the highest projected points, and
-I wondered whether a riskier lineup would have given me a better chance.
+In my own head-to-head league, I have started the players with the highest
+projected points and still found myself the underdog for the week, and I
+wondered whether a riskier lineup would have given me a better chance.
 Most fantasy tools only rank by projected points, so we want to test whether
 optimizing for the win itself leads to different, and better, decisions.
 
@@ -178,7 +178,12 @@ league bootstrap.*
 
 **Interpretation.** About 1 decision in 10 changes. When it does, the gain is
 real but small: under half a percentage point of win probability on average.
-Over the course of a 20 week season, any incremental change in probability is meaningful and can make the difference in scenarios that require last-minute changes.
+Over a 20-week season, the mean gain per decision adds up to only about
+0.003 expected wins with 10 starters (20 x 0.017 pts) and about 0.006 with 5
+(20 x 0.031 pts). So the benefit is real but tiny for a typical manager. It
+is concentrated in lopsided matchups (Figure 1), where a clear underdog or a
+clear favourite gains most from thinking about variance rather than only the
+average.
 
 ## 6. Limitations
 
@@ -211,15 +216,18 @@ The limitation that matters most is that **weekly variance is probably understat
 - **Experiment 2: waiver add.** Does choosing a free-agent pickup by win
   probability differ from choosing by expected points? Design: use the same 50 leagues and the same 30 ordered pairs per league as Experiment 1. The free-agent pool is every player not on a roster after the draft. To keep the search small, we consider only the top 20 free agents by expected weekly points. Each candidate move is one add plus one drop, which gives 20 × 13 = 260 candidate rosters. For each candidate roster, we re-choose the lineup with the same rule we are testing. The points rule takes the move with the highest expected total. The win-probability rule takes the
   move with the highest simulated P(win) against the fixed opponent. As in Experiment 1, moves are selected on one set of simulations and evaluated on fresh held-out simulations. We report how often the two rules pick a different move, and the held-out P(win) gain of the win-probability pick over the points pick.
-
-**Experiment 3: sensitivity analysis.** How do the results change with
-  availability and score variance? We vary one setting at a time and keep the others at baseline:
+- **Experiment 3: sensitivity analysis.** How do the results change with
+  availability and score variance? We vary one setting at a time and keep the
+  others at baseline:
   - **Score SD:** each player's SD multiplied by 0.75, 1.0 (baseline),
     1.25 and 1.5.
   - **Availability:** each player's availability multiplied by 1.0
     (baseline), 0.9 and 0.8.
 
-  For each setting, we rerun Experiment 1 and report two numbers: the share of pairs where the two rules pick different lineups, and the mean held-out P(win) gain of the win-probability pick. We expect larger variance to make the rules disagree more often.
+  For each setting, we rerun Experiment 1 and report two numbers: the share
+  of pairs where the two rules pick different lineups, and the mean held-out
+  P(win) gain of the win-probability pick. We expect larger variance to make
+  the rules disagree more often.
 - **A second week.** Repeat Experiment 1 on Jan 19-25, 2026, the week right after the main week, and compare the model's predictions with what actually happened (backtest). Means, SDs and availability are re-estimated using only games played before Jan 19, so the backtest week is not used for estimation. We compare predicted P(win) with actual results, and predicted weekly totals with actual totals.
 - **Convergence plots on real data** (the convergence check above uses the toy example).
 - **Final report and 10-minute video,** due Dec 16, 2026.
