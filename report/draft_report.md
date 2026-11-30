@@ -1,10 +1,6 @@
 # Choosing a Fantasy Basketball Lineup: Expected Points or Win Probability?
 
-**INDENG 174, Draft Report.** [FILL IN: your name, date]
-
-> Draft skeleton. Items marked **[FILL IN]** need your input or a number that
-> has not been saved yet. All other numbers come from the committed outputs in
-> `outputs/`, and the file each one comes from is cited.
+**INDENG 174, Draft Report.** Justin Wahyudi, 11/30/26
 
 ---
 
@@ -22,8 +18,11 @@ prefer a safer lineup.
 lead to different decisions than choosing by expected fantasy points, and if
 so, how much does it help?
 
-[FILL IN: one or two sentences on why this matters to you, e.g. your own
-league experience.]
+In my own head-to-head league, I [lost a close matchup / found myself as the
+underdog] after starting the players with the highest projected points, and
+I wondered whether a riskier lineup would have given me a better chance.
+Most fantasy tools only rank by projected points, so we want to test whether
+optimizing for the win itself leads to different, and better, decisions.
 
 ## 2. Model and assumptions
 
@@ -179,8 +178,7 @@ league bootstrap.*
 
 **Interpretation.** About 1 decision in 10 changes. When it does, the gain is
 real but small: under half a percentage point of win probability on average.
-[FILL IN: your take on whether that is worth it for a fantasy manager, e.g.
-over a season of about 20 weeks.]
+Over the course of a 20 week season, any incremental change in probability is meaningful and can make the difference in scenarios that require last-minute changes.
 
 ## 6. Limitations
 
@@ -206,25 +204,26 @@ over a season of about 20 weeks.]
   or more teams).
 - **One week.** All results are for Jan 12-18, 2026.
 
-[FILL IN: which limitation you think matters most, and why.]
+The limitation that matters most is that **weekly variance is probably understated**. Real absences come in streaks, teammates' scores are correlated, and real scores are skewed, but the model treats every score as independent and normal. Win probability against a fixed opponent depends on the spread of our weekly total as well as its mean, so understating variance makes every lineup look more predictable than it is. That inflates win probabilities when we are favored and deflates them when we are the underdog. It also biases comparisons between lineups that differ mainly in risk, such as a steady lineup against one with several volatile or injury-prone players. The other limitations change which players we can choose (positions, daily lineups) or how general the results are (synthetic leagues, one week). This one distorts the main quantity we optimize for every lineup.
 
 ## 7. Remaining work (before the final report, Dec 16)
 
 - **Experiment 2: waiver add.** Does choosing a free-agent pickup by win
-  probability differ from choosing by expected points? [FILL IN: exact design
-  once we agree on it.]
-- **Experiment 3: sensitivity analysis.** How do the results change with
-  availability and score variance (e.g. scaled SDs, lower availability)?
-  [FILL IN: which settings to vary.]
-- **A second week.** Repeat Experiment 1 on a week not used for estimation,
-  and compare the model's predictions with what actually happened (backtest).
-  [FILL IN: which week.]
-- **Convergence plots on real data** (the convergence check above uses the
-  toy example).
+  probability differ from choosing by expected points? Design: use the same 50 leagues and the same 30 ordered pairs per league as Experiment 1. The free-agent pool is every player not on a roster after the draft. To keep the search small, we consider only the top 20 free agents by expected weekly points. Each candidate move is one add plus one drop, which gives 20 × 13 = 260 candidate rosters. For each candidate roster, we re-choose the lineup with the same rule we are testing. The points rule takes the move with the highest expected total. The win-probability rule takes the
+  move with the highest simulated P(win) against the fixed opponent. As in Experiment 1, moves are selected on one set of simulations and evaluated on fresh held-out simulations. We report how often the two rules pick a different move, and the held-out P(win) gain of the win-probability pick over the points pick.
+
+**Experiment 3: sensitivity analysis.** How do the results change with
+  availability and score variance? We vary one setting at a time and keep the others at baseline:
+  - **Score SD:** each player's SD multiplied by 0.75, 1.0 (baseline),
+    1.25 and 1.5.
+  - **Availability:** each player's availability multiplied by 1.0
+    (baseline), 0.9 and 0.8.
+
+  For each setting, we rerun Experiment 1 and report two numbers: the share of pairs where the two rules pick different lineups, and the mean held-out P(win) gain of the win-probability pick. We expect larger variance to make the rules disagree more often.
+- **A second week.** Repeat Experiment 1 on Jan 19-25, 2026, the week right after the main week, and compare the model's predictions with what actually happened (backtest). Means, SDs and availability are re-estimated using only games played before Jan 19, so the backtest week is not used for estimation. We compare predicted P(win) with actual results, and predicted weekly totals with actual totals.
+- **Convergence plots on real data** (the convergence check above uses the toy example).
 - **Final report and 10-minute video,** due Dec 16, 2026.
 
-[FILL IN: anything from the presentation feedback (Nov 30 / Dec 2) you want
-to address.]
 
 ---
 
