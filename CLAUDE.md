@@ -75,9 +75,14 @@ Default 10 starters (of 13). Headline: 50 drafted leagues x 30 ordered pairs. Th
 9.5% of decisions at k=10 and 9.0% at k=5. The held-out gain when they differ is +0.18 pts at k=10
 and +0.34 pts at k=5 of win probability (CIs in README). 23 tests pass. Validation: toy convergence slope -0.496; real-data mean check passes (3 of 78 players |z|>1.96).
 
-Next, in order:
-1. Experiment 2 (waiver add), Experiment 3 (sensitivity to availability and variance), convergence plots on real data.
-2. Backtest on weeks not used for estimation; write limitations; draft report by Nov 30.
+Final stretch (branch `final-stretch`, Dec 15, 2026; details in STATUS.md): correlation analysis
+(`run_corr`), non-stationarity (drift test, last15/EWMA estimators, Jan 19-25 backtest;
+`run_nonstationarity`), Experiment 3 sensitivity (SD, availability, teammate rho; `run_sensitivity`),
+real-data convergence (`convergence_real`). `fastpairs.py` is an exact, ~3x faster evaluator.
+Drafts of the new report sections are in `final_report_drafts/`. 39 tests pass.
+
+Next: assemble the final report and video from `final_report_drafts/`. Experiment 2 (waiver add) is
+not done and is listed as next steps.
 
 ## Known limitations to document
 

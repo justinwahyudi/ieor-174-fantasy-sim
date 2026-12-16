@@ -41,6 +41,49 @@ python -m fantasy_experiment.exp1_balance       # breakdown by matchup balance: 
 python -m unittest discover -s fantasy_experiment/tests -t .
 ```
 
+### Final-report analyses (branch `final-stretch`)
+
+All of these re-use the 50 Experiment 1 leagues (seed 42, one child generator
+per league, same drafts). `--workers` runs leagues in parallel and gives
+identical results to a serial run. Times are for 6 workers on a 6-core laptop.
+
+```
+bash run_final.sh       # runs every simulation below in order (~6-7 h); logs in logs/
+
+# Task 1: expected points vs win probability (~70 min; re-creates Exp 1 and checks its picks)
+python -m fantasy_experiment.run_corr --workers 6            # outputs/corr_*.csv, corr_by_balance.png, corr_example.png
+python -m fantasy_experiment.run_corr --from-cache           # re-analyse only (reads data/derived/corr_lineups.csv.gz)
+
+# Task 2: non-stationarity (each run ~12-20 min on this laptop)
+python -m fantasy_experiment.run_exp1_variant --tag last15 --estimator last15 --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag ewma10 --estimator ewma10 --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag bt_season --estimator season --week-start 2026-01-19 --week-end 2026-01-25 --actual --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag bt_last15 --estimator last15 --week-start 2026-01-19 --week-end 2026-01-25 --actual --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag bt_ewma10 --estimator ewma10 --week-start 2026-01-19 --week-end 2026-01-25 --actual --workers 6
+python -m fantasy_experiment.run_nonstationarity              # outputs/ns_*.csv, ns_drift.png, ns_backtest.png
+python -m fantasy_experiment.run_nonstationarity --drift-only # drift test only (seconds)
+
+# Task 3: sensitivity (each run ~12-20 min with fastpairs on this laptop); baseline = Experiment 1
+python -m fantasy_experiment.run_exp1_variant --tag sd075 --sd-mult 0.75 --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag sd125 --sd-mult 1.25 --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag sd150 --sd-mult 1.5 --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag av090 --avail-mult 0.9 --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag av080 --avail-mult 0.8 --workers 6
+# Task 4 (optional): teammate correlation
+python -m fantasy_experiment.run_exp1_variant --tag rho010 --rho 0.1 --workers 6
+python -m fantasy_experiment.run_exp1_variant --tag rho020 --rho 0.2 --workers 6
+python -m fantasy_experiment.run_sensitivity                  # outputs/sens_summary.{csv,png}, sens_balance.csv (seconds)
+
+# Convergence and common random numbers on real data (~1 min)
+python -m fantasy_experiment.convergence_real                 # outputs/convergence_real*.{csv,png}
+```
+
+Variant runs write `outputs/variant_<tag>_detail.csv` and `outputs/variant_<tag>_summary.csv`.
+They use `fastpairs.py`, an exact re-implementation of `run_all_pairs` that is
+about 3x faster. Its output is bit-identical to `outputs/exp1_leagues_detail.csv`,
+which was checked on leagues 1 and 2 and is covered by a unit test with forced ties.
+Experiment 1's own outputs were not regenerated.
+
 Expected output of `run_matchup.py` (seed 42): Team X mean 232 / SD 20.00,
 Team Y mean 240 / SD about 8.4, theory P(X wins) about 0.356, with the
 simulated estimate inside its 95% CI of that value.
@@ -200,6 +243,10 @@ generators from it, one per league. Results are identical on every run.
 - [x] 6-team seeded snake draft from the game log; placeholder points scoring (documented)
 - [x] Experiment 1 on one drafted league (Jan 12-18, 2026): main matchup, 30 ordered pairs, seed/n robustness
 - [x] Experiment 1 across 50 drafted leagues, 10 and 5 starters, held-out gain with league-bootstrap CIs
-- [ ] Experiments 2 and 3, sensitivity analysis
-- [ ] Backtest on weeks not used for estimation
-- [ ] Draft report (Nov 30), final report + video (Dec 16)
+- [x] Correlation between expected points and win probability (`run_corr`, outputs/corr_*)
+- [x] Non-stationarity: drift test, recency estimators, Jan 19-25 backtest (`run_nonstationarity`, outputs/ns_*)
+- [x] Experiment 3: sensitivity to SD, availability and teammate correlation (outputs/sens_*)
+- [x] Convergence and CRN check on real data (outputs/convergence_real*)
+- [ ] Experiment 2 (waiver add): not done, listed as next steps
+- [x] Draft report (Nov 30)
+- [ ] Final report + video (Dec 16): drafts of the new sections in final_report_drafts/
