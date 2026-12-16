@@ -67,3 +67,35 @@ def weekly_theory(players, clip_at_zero=CLIP_AT_ZERO):
         mean_game, var_game = p * m1, p * m2 - (p * m1) ** 2
         rows[r.Player] = {"Theory_Mean": g * mean_game, "Theory_SD": math.sqrt(g * var_game)}
     return pd.DataFrame.from_dict(rows, orient="index").rename_axis("Player")
+
+
+def simulate_weekly_totals_shock(players, n, rng, rho, clip_at_zero=CLIP_AT_ZERO):
+    """Like simulate_weekly_totals, but teammates' game scores are correlated.
+
+    For each NBA team (TEAM_ID) and each of its games in the week, one shared
+    shock Z ~ Normal(0, 1) is drawn. A player's score in that game is
+    Mean + SD * (sqrt(rho) * Z + sqrt(1 - rho) * e), e independent, so two
+    teammates' (unclipped) scores in the same game have correlation rho.
+    Availability stays independent. Players on the same TEAM_ID must have the
+    same Games (true when Games comes from the team schedule). All team shocks
+    are drawn first (teams in sorted order), then players in row order.
+    """
+    games_by_team = players.groupby("TEAM_ID")["Games"].agg(["min", "max"])
+    if (games_by_team["min"] != games_by_team["max"]).any():
+        raise ValueError("teammates must have the same number of games")
+    shocks = {t: rng.standard_normal(size=(n, int(g)))
+              for t, g in games_by_team["max"].sort_index().items()}
+    a, b = np.sqrt(rho), np.sqrt(1.0 - rho)
+    totals = {}
+    for r in players.itertuples():
+        g = int(r.Games)
+        if g == 0:
+            totals[r.Player] = np.zeros(n)
+            continue
+        z = a * shocks[r.TEAM_ID] + b * rng.standard_normal(size=(n, g))
+        pts = float(r.Mean_PPG) + float(r.Std_PPG) * z
+        if clip_at_zero:
+            pts = np.maximum(pts, 0.0)
+        played = rng.random(size=(n, g)) < float(r.Avail)
+        totals[r.Player] = (pts * played).sum(axis=1)
+    return totals
