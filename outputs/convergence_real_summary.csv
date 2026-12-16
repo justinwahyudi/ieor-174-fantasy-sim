@@ -1,0 +1,2 @@
+Team_X,Team_Y,Starters,Slope_P,Slope_Paired_Diff,Expected_Slope,Variance_Ratio_Median_n_ge_10000,P_pts_pick_at_1e6,Diff_at_1e6,Seed
+T5,T4,10,-0.5082646258366948,-0.5145355834112874,-0.5,3.7809071944323174,0.098105,0.008859,42

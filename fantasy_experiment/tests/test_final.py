@@ -213,3 +213,16 @@ class TestFastPairs(unittest.TestCase):
         for k in (10, 5):
             pd.testing.assert_frame_equal(fast_all_pairs(players, rosters, tot, k, ev),
                                           run_all_pairs(players, rosters, tot, k, ev))
+
+
+class TestSensitivityBalance(unittest.TestCase):
+    def test_balance_table(self):
+        import pandas as pd
+        from fantasy_experiment.run_sensitivity import balance_table
+        d = pd.DataFrame({"Starters": [10, 10, 10, 10], "Holdout_P_win_pts_pick": [0.5, 0.45, 0.9, 0.1]})
+        b = balance_table([("SD multiplier", 1.0, d)])
+        r = b.iloc[0]
+        self.assertEqual(r["Decisions"], 4)
+        self.assertAlmostEqual(r["Mean_Abs_Pwin_Minus_Half"], (0 + 0.05 + 0.4 + 0.4) / 4)
+        self.assertAlmostEqual(r["Share_Pwin_40_60"], 0.5)
+        self.assertAlmostEqual(r["Share_Pwin_Below_20_Or_Above_80"], 0.5)
