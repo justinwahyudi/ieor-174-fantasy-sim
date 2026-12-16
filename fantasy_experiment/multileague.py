@@ -18,29 +18,62 @@ from .model import simulate_weekly_totals
 from .run_exp1_pairs import run_all_pairs
 
 
-def run_league(est, rng, ks, n):
+def run_league(est, rng, ks, n, sim_est=None):
     """Draft one league with rng, simulate it twice, evaluate all pairs for each k.
 
     est: estimates with schedule (Player, Mean_PPG, Std_PPG, Avail, Games, GP).
+    sim_est: optional alternative estimates (same players) used for the
+    simulation only, e.g. a recency-weighted estimator or scaled SDs. The draft
+    always uses est, so the rosters (and the generator's draft draws) are
+    identical across variants and only the player model changes.
     Returns one row per (k, ordered pair).
     """
     draft = snake_draft(est, rng)
     rosters = draft[["Team", "Player"]]
-    players = est[est["Player"].isin(rosters["Player"])].reset_index(drop=True)
+    src = est if sim_est is None else sim_est
+    players = src[src["Player"].isin(rosters["Player"])].reset_index(drop=True)
+    if len(players) != len(rosters):
+        raise ValueError("sim_est is missing drafted players")
     totals = simulate_weekly_totals(players, n, rng)        # selection run
     totals_eval = simulate_weekly_totals(players, n, rng)   # evaluation run
     frames = [run_all_pairs(players, rosters, totals, k, totals_eval).assign(Starters=k) for k in ks]
     return pd.concat(frames, ignore_index=True)
 
 
-def run_leagues(est, rng, n_leagues, ks, n, progress=None):
+def _league_task(args):
+    fn, i, child, kwargs = args
+    return fn(rng=child, **kwargs).assign(League=i)
+
+
+def map_leagues(fn, rng, n_leagues, workers=1, progress=None, **kwargs):
+    """Call fn(rng=child, **kwargs) for each of n_leagues spawned child generators.
+
+    Child i is the same whether run serially or in a process pool, so the
+    result does not depend on `workers`. Returns the concatenated frames with
+    a League column (1-based), in league order.
+    """
+    tasks = [(fn, i, child, kwargs) for i, child in enumerate(rng.spawn(n_leagues), start=1)]
+    if workers <= 1:
+        out = []
+        for t in tasks:
+            out.append(_league_task(t))
+            if progress:
+                progress(t[1])
+        return pd.concat(out, ignore_index=True)
+    from concurrent.futures import ProcessPoolExecutor
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        out = []
+        for t, frame in zip(tasks, ex.map(_league_task, tasks)):
+            out.append(frame)
+            if progress:
+                progress(t[1])
+    return pd.concat(out, ignore_index=True)
+
+
+def run_leagues(est, rng, n_leagues, ks, n, progress=None, workers=1, sim_est=None):
     """Run n_leagues leagues; each gets its own independent child generator."""
-    frames = []
-    for i, child in enumerate(rng.spawn(n_leagues), start=1):
-        frames.append(run_league(est, child, ks, n).assign(League=i))
-        if progress:
-            progress(i)
-    return pd.concat(frames, ignore_index=True)
+    return map_leagues(run_league, rng, n_leagues, workers, progress,
+                       est=est, ks=tuple(ks), n=n, sim_est=sim_est)
 
 
 def league_table(detail):

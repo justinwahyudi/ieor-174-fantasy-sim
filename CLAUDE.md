@@ -75,10 +75,15 @@ Default 10 starters (of 13). Headline: 50 drafted leagues x 30 ordered pairs. Th
 9.5% of decisions at k=10 and 9.0% at k=5. The held-out gain when they differ is +0.18 pts at k=10
 and +0.34 pts at k=5 of win probability (CIs in README). 23 tests pass. Validation: toy convergence slope -0.496; real-data mean check passes (3 of 78 players |z|>1.96).
 
-Next, in order:
-1. Experiment 2 (waiver add), Experiment 3 (sensitivity to availability and variance), convergence plots on real data.
-2. Backtest on weeks not used for estimation; write limitations; draft report by Nov 30.
+Final stretch (branch `final-stretch`, Dec 15, 2026; details in STATUS.md): correlation analysis
+(`run_corr`), non-stationarity (drift test, last15/EWMA estimators, Jan 19-25 backtest;
+`run_nonstationarity`), Experiment 3 sensitivity (SD, availability, teammate rho; `run_sensitivity`),
+real-data convergence (`convergence_real`). `fastpairs.py` is an exact, ~3x faster evaluator.
+Drafts of the new report sections are in `final_report_drafts/`. 45 tests pass.
+
+Next: assemble the final report and video from `final_report_drafts/`. Experiment 2 (waiver add) is
+not done and is listed as next steps.
 
 ## Known limitations to document
 
-Availability = games played / team games (a proxy, biased for traded players, not an injury forecast). Normal scores ignore skew and correlation between teammates. Positions and daily lineup slots are ignored: any 10 of 13 can start (default k = 10), and lineups are fixed for the week. Opponent lineup is fixed. The 50 leagues share most players (97 distinct, 60 in every league), so they vary team assignment, not the player pool. Results come from ONE drafted league: how often the two picks differ depends strongly on the rosters (old draft: 7 of 30 differ, T5 underdog gains about 0.3-0.5 pts; current draft: 1 of 30, gain about 0.05 pts). The draft noise is a 6 x pool-size array, so any change to the pool size reshuffles every team's board (see draft.py).
+Availability = games played / team games (a proxy, biased for traded players, not an injury forecast). Normal scores ignore skew and correlation between teammates. Positions and daily lineup slots are ignored: any 10 of 13 can start (default k = 10), and lineups are fixed for the week. Opponent lineup is fixed. The 50 leagues share most players (97 distinct, 60 in every league), so they vary team assignment, not the player pool. Results come from ONE drafted league: how often the two picks differ depends strongly on the rosters (old draft: 7 of 30 differ, T5 underdog gains about 0.3-0.5 pts; current draft: 7 of 30 pairs differ in the example league, `outputs/exp1_pairs.csv`). Across the 50 drafted leagues the picks differ in 9.5% of decisions at 10 starters, with +0.18 pct. pts held-out gain when they differ (`outputs/exp1_leagues_summary.csv`). The draft noise is a 6 x pool-size array, so any change to the pool size reshuffles every team's board (see draft.py).
