@@ -74,6 +74,10 @@ python -m fantasy_experiment.run_exp1_variant --tag rho010 --rho 0.1 --workers 6
 python -m fantasy_experiment.run_exp1_variant --tag rho020 --rho 0.2 --workers 6
 python -m fantasy_experiment.run_sensitivity                  # outputs/sens_summary.{csv,png}, sens_balance.csv (seconds)
 
+# Follow-up checks (seconds; read saved outputs)
+python -m fantasy_experiment.teammate_pairs                   # outputs/teammate_pairs*.csv, teammate_sd_effect.csv
+python -m fantasy_experiment.jokic_check                      # outputs/ns_jokic_check.csv
+
 # Convergence and common random numbers on real data (~1 min)
 python -m fantasy_experiment.convergence_real                 # outputs/convergence_real*.{csv,png}
 ```

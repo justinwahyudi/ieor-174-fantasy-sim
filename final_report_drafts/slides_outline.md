@@ -73,7 +73,9 @@ second build. Backup: `outputs/ns_drift.png`.
 - "Our main finding holds under every estimator: win probability changes a
   minority of decisions, by small amounts. The largest gains appear when a
   star's availability is uncertain: a favourite should bench a coin-flip
-  superstar for a steady player."
+  superstar for a steady player. In our data that is mostly one player:
+  Jokić decisions supply 61% of the gain at 5 starters, and without them the
+  gain is 0.56 instead of 1.04 points (`ns_jokic_check.csv`)."
 - "In a one-week backtest the forecasts are informative. EWMA did best.
   All models understate the real week-to-week variance, which is our
   next-biggest limitation: correlated teammates and streaky absences."
@@ -112,4 +114,7 @@ multiplier, availability multiplier, teammate correlation rho).
   halves the disagreement rate. Combined with the non-stationarity
   results, availability is the input to get right."
 - "A modest shared shock between teammates changed nothing measurable.
+  Most lineups do have teammates, but the shock adds about 1% to a lineup's
+  SD, and it cancels between the two sides of a matchup
+  (`teammate_pairs.csv`, `teammate_sd_effect.csv`).
   Streaky absences were not tested."

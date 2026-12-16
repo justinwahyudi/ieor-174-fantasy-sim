@@ -108,15 +108,33 @@ he was injured in late December (`outputs/ns_estimates_drafted.csv`).
 2. **The main conclusion survives.** With either recency estimator, win
    probability still changes a minority of decisions, and the held-out gain
    is still well under one percentage point at 10 starters (+0.18 to +0.19).
-3. **Unstable availability makes win probability more useful.** At 5
-   starters under last15, disagreement rises to 14.3% and the gain when the
-   picks differ roughly triples, to +1.04 pts (CI +0.78, +1.32). The largest
-   gains come from favourites benching a star whose recent availability is a
-   coin flip. Example: all ten of the largest last15 gains at k = 5 (up to
-   +6.4 pts) are team T1 benching Nikola Jokić (recent availability 0.53)
-   for a steadier player (`outputs/ns_recency_top_gains.csv`). A player who
-   might not play is a large source of variance, which a favourite wants to
-   avoid and expected points ignores.
+3. **The large last15 gain at 5 starters is driven mostly by one player.**
+   At 5 starters under last15, disagreement rises to 14.3% and the gain when
+   the picks differ is +1.04 pts (CI +0.78, +1.32). Most of that comes from
+   Nikola Jokić, whose last-15 availability is 0.53 (0.82 over the season).
+   All ten of the largest last15 gains at k = 5 (up to +6.4 pts) are his team
+   benching him for a steadier player (`outputs/ns_recency_top_gains.csv`).
+   Excluding every decision where Jokić is in either pick:
+
+   | last15, 5 starters | Decisions | Picks differ | Held-out gain when they differ (pct. pts) | Share of total gain |
+   |---|---|---|---|---|
+   | All decisions | 1,500 | 214 (14.3%) | +1.04 (+0.78, +1.32) | 100% |
+   | Without Jokić in either pick | 1,277 | 156 (12.2%) | +0.56 (+0.41, +0.74) | 39% |
+   | Jokić in either pick | 223 | 58 (26.0%) | +2.32 (+1.61, +2.99) | 61% |
+
+   Source: `outputs/ns_jokic_check.csv` (re-analysis of
+   `variant_last15_detail.csv`; league-bootstrap 95% CIs). In 27 decisions
+   both picks bench him, so his team's decisions number 223, not 250.
+
+   So the +1.04 is largely a one-player effect: 61% of the total gain comes
+   from the 15% of decisions involving Jokić. Without him the gain is +0.56,
+   still above the season estimator's +0.34 and close to ewma10's +0.60. The
+   mechanism is general: a player who might not play is a large source of
+   variance, which a favourite wants to avoid and expected points ignores.
+   But in this player pool, one star supplies most of the effect. The same
+   check gives a much smaller Jokić share elsewhere: 13% of the gain for
+   the season estimator and 17% for ewma10 at 5 starters, with gains
+   without him of +0.33 and +0.61 (`outputs/ns_jokic_check.csv`).
 
 ## (c) Backtest on Jan 19-25, 2026
 

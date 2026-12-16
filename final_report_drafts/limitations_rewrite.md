@@ -38,7 +38,10 @@ this matters (details in `results_nonstationarity.md`):
 gain) are conditional on the player model. They are fairly robust to the
 estimator at 10 starters (gain when the picks differ is +0.18 to +0.19 pts
 for all three estimators). At 5 starters the gain depends on the estimator:
-+0.34 pts with season estimates, +1.04 with last15. Which estimator gives
++0.34 pts with season estimates, +1.04 with last15. Most of the +1.04
+comes from one player: decisions involving Nikola Jokić (recent
+availability 0.53) supply 61% of the total gain, and without them the gain
+is +0.56 (`outputs/ns_jokic_check.csv`). Which estimator gives
 better forecasts is a separate question that one backtest week cannot settle
 (see (c)).
 
@@ -51,7 +54,13 @@ better forecasts is a separate question that one backtest week cannot settle
   so that teammates' game scores have correlation rho. At rho = 0.1 and 0.2
   the share of decisions that differ (9.9% and 9.5% vs 9.5% at 10 starters)
   and the gain when they differ are unchanged within their CIs
-  (`outputs/sens_summary.csv`). This only covers positive, symmetric
+  (`outputs/sens_summary.csv`). This is not because lineups lack
+  teammates: 82% of 10-man lineups contain at least one NBA-teammate pair
+  (`outputs/teammate_pairs.csv`). The shock adds little variance (lineup SD
+  +0.5-1.0% on average), and it largely cancels in the score difference,
+  because the two lineups share about as many cross-team pairs as they have
+  within-lineup pairs (`outputs/teammate_sd_effect.csv`). This only covers
+  positive, symmetric
   correlation of scores. Negative correlation (competition for shots) and
   correlated absences were not modelled.
 - **Missed games are independent coin flips.** Real absences come in

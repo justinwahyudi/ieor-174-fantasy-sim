@@ -79,11 +79,11 @@ Final stretch (branch `final-stretch`, Dec 15, 2026; details in STATUS.md): corr
 (`run_corr`), non-stationarity (drift test, last15/EWMA estimators, Jan 19-25 backtest;
 `run_nonstationarity`), Experiment 3 sensitivity (SD, availability, teammate rho; `run_sensitivity`),
 real-data convergence (`convergence_real`). `fastpairs.py` is an exact, ~3x faster evaluator.
-Drafts of the new report sections are in `final_report_drafts/`. 39 tests pass.
+Drafts of the new report sections are in `final_report_drafts/`. 42 tests pass.
 
 Next: assemble the final report and video from `final_report_drafts/`. Experiment 2 (waiver add) is
 not done and is listed as next steps.
 
 ## Known limitations to document
 
-Availability = games played / team games (a proxy, biased for traded players, not an injury forecast). Normal scores ignore skew and correlation between teammates. Positions and daily lineup slots are ignored: any 10 of 13 can start (default k = 10), and lineups are fixed for the week. Opponent lineup is fixed. The 50 leagues share most players (97 distinct, 60 in every league), so they vary team assignment, not the player pool. Results come from ONE drafted league: how often the two picks differ depends strongly on the rosters (old draft: 7 of 30 differ, T5 underdog gains about 0.3-0.5 pts; current draft: 1 of 30, gain about 0.05 pts). The draft noise is a 6 x pool-size array, so any change to the pool size reshuffles every team's board (see draft.py).
+Availability = games played / team games (a proxy, biased for traded players, not an injury forecast). Normal scores ignore skew and correlation between teammates. Positions and daily lineup slots are ignored: any 10 of 13 can start (default k = 10), and lineups are fixed for the week. Opponent lineup is fixed. The 50 leagues share most players (97 distinct, 60 in every league), so they vary team assignment, not the player pool. Results come from ONE drafted league: how often the two picks differ depends strongly on the rosters (old draft: 7 of 30 differ, T5 underdog gains about 0.3-0.5 pts; current draft: 7 of 30, gain about 0.05 pts). The draft noise is a 6 x pool-size array, so any change to the pool size reshuffles every team's board (see draft.py).

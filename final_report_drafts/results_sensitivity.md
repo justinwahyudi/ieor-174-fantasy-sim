@@ -106,15 +106,44 @@ differ; bottom row: held-out gain when they differ; one column per factor;
 
 4. **Moderate teammate correlation (rho = 0.1, 0.2) changes almost
    nothing.** Every CI overlaps the baseline almost entirely, and the mean
-   distance of P(win) from 0.5 is unchanged to three decimals (Table S3). In this model the
-   shock only adds covariance between players on the same NBA team in the
-   same game, so it can change a lineup's SD only if the lineup contains
-   NBA teammates. A likely reason for the small effect is that a fantasy
-   roster of 13 has few such pairs. We did not tabulate how many, so this is
-   unverified. Two caveats: rho is a common shock with positive
-   correlation only (real teammates can also compete for shots), and
-   absences stay independent. Streaky absences, which the backtest suggests
-   are more important, are not tested here.
+   distance of P(win) from 0.5 is unchanged to three decimals (Table S3). In
+   this model the shock only adds covariance between players on the same NBA
+   team in the same game. We counted such pairs in every lineup used in the
+   rho runs (Table S4).
+
+   **Table S4. NBA-teammate pairs among starters** (source:
+   `outputs/teammate_pairs.csv`; lineups = points pick, win-prob pick and
+   opponent lineup of all 3,000 decisions per k in each rho run)
+
+   | | Possible pairs | Mean teammate pairs | Share with 0 | Share with 1 | Share with 2 | Share with 3+ | Max |
+   |---|---|---|---|---|---|---|---|
+   | Points pick, 10 starters | 45 | 1.32 | 18.0% | 48.3% | 21.0% | 12.7% | 4 |
+   | Points pick, 5 starters | 10 | 0.34 | 67.3% | 32.0% | 0.3% | 0.3% | 3 |
+   | Our pick x opponent (cross), 10 starters | 100 | 2.62 | 5.7% | 18.9% | 22.5% | 52.8% | 8 |
+   | Our pick x opponent (cross), 5 starters | 25 | 0.70 | 48.9% | 34.8% | 13.7% | 2.5% | 4 |
+   | Full 13-man roster | 78 | 2.11 | 7.0% | 28.3% | 33.0% | 31.7% | 8 |
+
+   So most 10-man lineups do contain teammates (82% have at least one
+   pair). "Few teammates" is therefore not the explanation. The data point
+   to two other reasons:
+   - **The added covariance is small.** Using the shock covariance (exact
+     for unclipped scores and checked against the simulator in a unit
+     test), it raises a lineup's SD by +0.5% on average at rho = 0.1 and
+     +1.0% at rho = 0.2 (10 starters). The largest increase in any lineup
+     is +3.4% (`outputs/teammate_sd_effect.csv`).
+   - **It cancels in the score difference.** Our lineup and the opponent's
+     share 2.62 cross pairs on average, about as many as their combined
+     within-lineup pairs (1.32 + 1.32). Within pairs raise the variance of
+     the difference and cross pairs lower it. The SD of the difference
+     changes by 0.0% on average (mean absolute change 0.35% at rho = 0.1,
+     0.70% at rho = 0.2; range -2.8% to +2.6% at rho = 0.2, 10 starters;
+     `outputs/teammate_sd_effect.csv`).
+
+   Changes of that size are much smaller than the SD x 0.75-1.5 range in
+   Table S1, so the picks barely move. Two caveats: rho is a common shock
+   with positive correlation only (real teammates can also compete for
+   shots), and absences stay independent. Streaky absences, which the
+   backtest suggests are more important, are not tested here.
 
 5. **SD x 1.5 at k=10 is not monotone** (8.1% to 8.3% from 1.25 to 1.5),
    but the change is far inside the CIs. Read the trend, not single steps.

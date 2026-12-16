@@ -226,3 +226,44 @@ class TestSensitivityBalance(unittest.TestCase):
         self.assertAlmostEqual(r["Mean_Abs_Pwin_Minus_Half"], (0 + 0.05 + 0.4 + 0.4) / 4)
         self.assertAlmostEqual(r["Share_Pwin_40_60"], 0.5)
         self.assertAlmostEqual(r["Share_Pwin_Below_20_Or_Above_80"], 0.5)
+
+
+class TestTeammatePairs(unittest.TestCase):
+    def test_counts(self):
+        from fantasy_experiment.teammate_pairs import cross_pairs, within_pairs
+        team = {"a": 1, "b": 1, "c": 1, "d": 2, "e": 2, "f": 3}
+        self.assertEqual(within_pairs(["a", "b", "c", "d", "e", "f"], team), 3 + 1)
+        self.assertEqual(within_pairs(["a", "d", "f"], team), 0)
+        self.assertEqual(cross_pairs(["a", "b", "d"], ["c", "e", "f"], team), 2 + 1)
+
+    def test_cov_formula_matches_simulation(self):
+        import pandas as pd
+        from fantasy_experiment.model import simulate_weekly_totals_shock
+        from fantasy_experiment.teammate_pairs import _cov, player_var
+        players = pd.DataFrame({"Player": ["x", "y", "z"], "TEAM_ID": [1, 1, 2], "Games": [4, 4, 4],
+                                "Avail": [0.8, 0.6, 0.9], "Mean_PPG": [40.0, 30.0, 35.0],
+                                "Std_PPG": [10.0, 8.0, 9.0]})
+        rng = np.random.default_rng(42)
+        t = simulate_weekly_totals_shock(players, 400_000, rng, rho=0.3, clip_at_zero=False)
+        e = players.set_index("Player").to_dict("index")
+        self.assertAlmostEqual(np.cov(t["x"], t["y"])[0, 1] / _cov("x", "y", e, 0.3), 1.0, delta=0.05)
+        self.assertEqual(_cov("x", "z", e, 0.3), 0.0)
+        self.assertAlmostEqual(t["x"].var() / player_var(e["x"]), 1.0, delta=0.02)
+
+
+class TestJokicCheck(unittest.TestCase):
+    def test_subsets(self):
+        import pandas as pd
+        from fantasy_experiment.jokic_check import in_either_pick, subset_summary
+        d = pd.DataFrame({"Best_Pts": ["A, B", "A, C", "B, C", "C, D"],
+                          "Best_Pwin": ["A, B", "B, C", "B, C", "A, D"],
+                          "Starters": [2, 2, 2, 2], "League": [1, 1, 2, 2],
+                          "Differ": [False, True, False, True], "Holdout_Gain": [0.0, 0.02, 0.0, 0.01],
+                          "Holdout_Significant": [False, True, False, False]})
+        self.assertEqual(in_either_pick(d, "A").tolist(), [True, True, False, True])
+        r = subset_summary(d, np.array([1, 2]), 2, n_boot=200)
+        self.assertEqual((r["Decisions"], r["Differ"]), (4, 2))
+        self.assertAlmostEqual(r["Gain_When_Differ"], 0.015)
+        r = subset_summary(d[~in_either_pick(d, "A")], np.array([1, 2]), 2, n_boot=200)   # league 1 empty
+        self.assertEqual((r["Decisions"], r["Differ"]), (1, 0))
+        self.assertTrue(np.isnan(r["Gain_When_Differ"]))
