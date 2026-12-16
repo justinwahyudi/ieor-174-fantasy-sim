@@ -41,17 +41,20 @@ line is the count per bin expected if nothing changed. Right: each player's
 change in fantasy points per game, second half minus first half. Colour
 marks significance.*
 
-**Interpretation.** Among drafted players the evidence for drift in the
+**Interpretation** (`outputs/ns_drift_summary.csv`). Among drafted players the evidence for drift in the
 *mean* is weak. 7.2% are significant at the 5% level against 5% expected by
 chance, and none survive the BH correction. In the wider pool the share is
 three times the nominal rate (14.8%), which points to real changes in some
 players (role changes, rookies, returns from injury), but again no single
-player survives BH. The test has low power. With about 18 games per half and
-a per-game SD around 11 points, it only detects changes of roughly 7 points
-per game or more. The median player moved 3.8 points per game between
+player survives BH. The test has low power. With about 18 games per half (median 36 games
+played) and a per-game SD around 11 points, the standard error of a change
+is about 3.7 points, so a change of about 7 points per game is detected
+only half the time, and about 10 points is needed for 80% power. The median player moved 3.8 points per game between
 halves, so non-stationarity cannot be ruled out. The largest moves among
 drafted players are Josh Hart (+13.2), Giannis Antetokounmpo (-16.3), Victor
-Wembanyama (-15.0) and Kawhi Leonard (+12.5) (`ns_drift_players.csv`). The
+Wembanyama (-15.0) and Kawhi Leonard (+12.5) (`ns_drift_players.csv`). These
+players have fewer games than the median (25-29), so their halves are
+noisier still. The
 test also looks only at the mean. Availability shifts (injuries) are the
 bigger change, as (b) shows.
 
@@ -75,14 +78,17 @@ random-number streams. Only the player inputs change.
 | Estimator | Input | Mean abs. change vs season | Largest change | Correlation with season |
 |---|---|---|---|---|
 | last15 | Mean (pts/game) | 2.2 | 6.7 | 0.94 |
-| last15 | SD | 1.4 | 5.5 | 0.64 |
+| last15 | SD | 1.4 | 5.4 | 0.64 |
 | last15 | Availability | 0.087 | 0.52 | 0.58 |
 | ewma10 | Mean | 1.4 | 4.4 | 0.98 |
 | ewma10 | SD | 0.7 | 2.5 | 0.87 |
 | ewma10 | Availability | 0.052 | 0.34 | 0.78 |
 
 Availability is the least stable input. Recent availability correlates only
-0.58 (last15) with the season value. Example: Nikola Jokić's availability is
+0.58 (last15) with the season value. Part of this is sampling noise: a share
+of 15 games is much noisier than a 15-game mean, and we did not compute a
+benchmark for how low the correlation would be if availability were
+stationary. Individual cases are clear, though. Example: Nikola Jokić's availability is
 0.82 over the season, 0.53 over the last 15 games and 0.59 with EWMA, because
 he was injured in late December (`outputs/ns_estimates_drafted.csv`).
 
@@ -110,8 +116,9 @@ he was injured in late December (`outputs/ns_estimates_drafted.csv`).
    is still well under one percentage point at 10 starters (+0.18 to +0.19).
 3. **The large last15 gain at 5 starters is driven mostly by one player.**
    At 5 starters under last15, disagreement rises to 14.3% and the gain when
-   the picks differ is +1.04 pts (CI +0.78, +1.32). Most of that comes from
-   Nikola Jokić, whose last-15 availability is 0.53 (0.82 over the season).
+   the picks differ is +1.04 pts (CI +0.78, +1.32; `outputs/ns_recency_exp1.csv`).
+   Most of that comes from Nikola Jokić, whose last-15 availability is 0.53
+   (0.82 over the season; `outputs/ns_estimates_drafted.csv`).
    All ten of the largest last15 gains at k = 5 (up to +6.4 pts) are his team
    benching him for a steadier player (`outputs/ns_recency_top_gains.csv`).
    Excluding every decision where Jokić is in either pick:
@@ -126,7 +133,7 @@ he was injured in late December (`outputs/ns_estimates_drafted.csv`).
    `variant_last15_detail.csv`; league-bootstrap 95% CIs). In 27 decisions
    both picks bench him, so his team's decisions number 223, not 250.
 
-   So the +1.04 is largely a one-player effect: 61% of the total gain comes
+   So the +1.04 is largely a one-player effect (`outputs/ns_jokic_check.csv`): 61% of the total gain comes
    from the 15% of decisions involving Jokić. Without him the gain is +0.56,
    still above the season estimator's +0.34 and close to ewma10's +0.60. The
    mechanism is general: a player who might not play is a large source of
@@ -163,7 +170,7 @@ forecast scores 0.25. Source: `outputs/ns_backtest_brier.csv`.
 
 | Estimator | Brier, 10 starters (points pick) | Brier, 10 starters (win-prob. pick) | Brier, 5 starters (points pick) | Brier, 5 starters (win-prob. pick) |
 |---|---|---|---|---|
-| season | 0.199 | 0.199 | 0.213 | 0.217 |
+| season | 0.198 | 0.199 | 0.213 | 0.217 |
 | last15 | 0.204 | 0.205 | 0.255 | 0.249 |
 | ewma10 | 0.181 | 0.181 | 0.200 | 0.198 |
 
@@ -206,28 +213,36 @@ distinguishable from 0.
 ### What the backtest says
 
 1. **Forecasts are informative.** All three estimators beat the
-   0.25 coin-flip Brier score at 10 starters (0.18-0.20). Predicted and
+   0.25 coin-flip Brier score at 10 starters (0.18-0.20;
+   `outputs/ns_backtest_brier.csv`, `outputs/ns_backtest_calibration.csv`). Predicted and
    actual win rates track each other across the calibration bins.
-2. **EWMA did best in this week, and last15 worst.** EWMA has the lowest
+2. **EWMA did best in this week, and last15 worst** (`outputs/ns_backtest_brier.csv`,
+   `outputs/ns_backtest_calibration.csv`, `outputs/ns_backtest_totals.csv`). EWMA has the lowest
    Brier score (0.181 at k = 10) and lineup MAE (91.5), and the best
-   coverage. last15 is over-confident at the extremes: predicted 0.10 in
+   lineup coverage (player coverage ties with season at 86.6%,
+   `outputs/ns_backtest_players.csv`). last15 is over-confident at the extremes: predicted 0.10 in
    the bottom bin against 0.22 actual. At 5 starters its Brier score (0.255)
    is no better than a coin flip. Fifteen games is a noisy sample, and its
    availability estimate can be extreme (e.g. 0.13 for Jerami Grant at the
    Jan 12 cutoff, `outputs/ns_estimates_drafted.csv`).
    The full-season estimator over-predicts totals (+18 points per lineup at
-   k = 10, +34 at k = 5). This is consistent with mild drift or more
+   k = 10, +34 at k = 5; `outputs/ns_backtest_totals.csv`). This is consistent with mild drift or more
    missed games later in the season. With one week, though, none of these
    differences can be called significant.
-3. **The model understates variance.** The 90% prediction intervals cover
+3. **The model understates variance** (`outputs/ns_backtest_totals.csv`,
+   `outputs/ns_backtest_players.csv`). The 90% prediction intervals cover
    the real total only 71-85% of the time for lineups and 81-87% for
    players. Real player totals are 1.2-1.3 times as variable as the model
    predicts (SD of z-scores, where 1.0 is the target). This agrees with the
-   main limitation in the draft report. Streaky absences, correlated
-   teammates, skewed scores and drift all add variance the model does not
-   have. Per the derivation in `results_correlation.md`, more variance makes
-   SD matter more to the decision, so if anything our disagreement rates
-   are conservative. See the sensitivity results for SD x 1.25 and x 1.5.
+   main limitation in the draft report. Streaky absences, skewed scores and
+   drift are the likely sources. Teammate correlation, as we modelled it,
+   cannot explain it: it changes a lineup's SD by about 1%
+   (`outputs/teammate_sd_effect.csv`). Per the derivation in
+   `results_correlation.md`, more variance pushes matchups toward even,
+   where SD matters less. So if the real variance is larger, our
+   disagreement rates and gains are, if anything, overstated: with SD x 1.5
+   the picks differ in 8.3% of decisions at 10 starters instead of 9.5%
+   (`outputs/sens_summary.csv`).
 4. **No measurable real-world gain from the win-probability pick.** In the
    decisions where the picks differ, the real outcomes split as follows
    (`outputs/ns_backtest_realized.csv`): with 10 starters and the season
@@ -236,16 +251,20 @@ distinguishable from 0.
    percentage points, so one real week cannot possibly detect them. These
    counts only show that nothing went badly wrong.
 
-The backtest week also reproduces the Experiment 1 pattern: the picks differ
-in 5.2% (k = 10) and 9.2% (k = 5) of decisions with season estimates
-(`outputs/ns_backtest_exp1_summary.csv`).
+In the backtest week the picks differ in 5.2% (k = 10) and 9.2% (k = 5) of
+decisions with season estimates (`outputs/ns_backtest_exp1_summary.csv`),
+the same order of magnitude as in Experiment 1 (9.5% and 9.0%,
+`outputs/exp1_leagues_summary.csv`), though
+lower at 10 starters.
 
 ## Overall conclusion on non-stationarity
 
 The stationarity assumption is not clearly violated for scoring means.
-Player-level drift tests are weak, although the p-values lean small. It
-*is* violated for availability, and the choice of estimator changes which
-lineup is best far more often than the choice of objective does. The
+Player-level drift tests are weak, although the p-values lean small.
+Availability is the least stable input, and individual injuries (Jokić)
+clearly change it, although the correlation comparison mixes real change
+with sampling noise. The choice of estimator changes which lineup is best
+far more often than the choice of objective does. The
 backtest shows the variance is understated under every estimator. It cannot
 rank the estimators with confidence after one week, though EWMA did best and
 last15 worst. For the report: non-stationarity is the main threat to the

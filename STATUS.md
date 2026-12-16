@@ -1,6 +1,6 @@
 # STATUS: final stretch (branch `final-stretch`)
 
-Last updated: Dec 16, 2026 (follow-ups: CLAUDE.md count, teammate-pair check, Jokić check). Final report due Dec 16, 11 PM PT.
+Last updated: Dec 16, 2026, afternoon (verification and packaging done; see the section below). Final report due Dec 16, 11 PM PT.
 
 ## Done
 - Branch `final-stretch` created from `main` (81aaa1e).
@@ -14,22 +14,31 @@ Last updated: Dec 16, 2026 (follow-ups: CLAUDE.md count, teammate-pair check, Jo
 - **Task 3 (sensitivity) and task 4 (teammate rho) done**: `outputs/sens_summary.{csv,png}`, `outputs/sens_balance.csv`, `outputs/variant_{sd*,av*,rho*}_*`; draft `final_report_drafts/results_sensitivity.md`.
 - All writing deliverables drafted in `final_report_drafts/`: results_correlation, results_nonstationarity, results_sensitivity, limitations_rewrite, discussion, slides_outline. README commands and status checklist updated; CLAUDE.md Status updated.
 - Follow-ups (Dec 16): CLAUDE.md "1 of 30" -> "7 of 30"; teammate-pair count `teammate_pairs.py` -> `outputs/teammate_pairs{,_detail}.csv`, `outputs/teammate_sd_effect.csv`; Jokić exclusion `jokic_check.py` -> `outputs/ns_jokic_check.csv`. Drafts updated.
-- 42 tests pass (`python -m unittest discover -s fantasy_experiment/tests -t .`).
+- 45 tests pass (`python -m unittest discover -s fantasy_experiment/tests -t .`).
 - Experiment 2 (waiver add) not done, as instructed; it is listed as next steps in discussion.md.
+
+## Verification and packaging (Dec 16)
+- CLAUDE.md: the stale "gain about 0.05 pts" replaced with the 50-league numbers (9.5% differ at 10 starters, +0.18 pct. pts when they differ; `exp1_leagues_summary.csv`) and "7 of 30 pairs differ in the example league".
+- Number audit `verify_numbers.py`: every number in `final_report_drafts/*.md` (including HANDOFF.md) checked against its cited CSV. Final: 0 FAIL, 0 NO-SOURCE. It found 8 wrong values (e.g. 0.852 -> 0.851, 5.5 -> 5.4, two HANDOFF CIs) and 1 unsourced claim (run times); all fixed. Full table in `final_report_drafts/verification_report.md`.
+- Independent review by a fresh subagent: 19 findings, including 2 high (an "our rates are conservative" claim that had the direction backwards, and Brier 0.199 -> 0.198). 17 fixed, 1 softened (availability non-stationarity: no stationary benchmark computed, because that would be new analysis), 1 not an error (Giannis and Wembanyama's identical second-half means are a coincidence: different games, same 570.6 total).
+- Reproducibility: re-running league 1 of Experiment 1 and the full SD x 1.5 run from scratch reproduced the saved CSVs exactly (0 differing cells; `outputs/repro_check.csv`).
+- Tests: 45 of 45 pass.
+- Figures: `make_figures.py` -> `final_report_drafts/figures/fig1-5` (U-shape, example decision, recency vs objective, backtest calibration, sensitivity). Colours navy/orange/blue as requested. Node is not installed, so the palette validator was not run.
+- `final_report_drafts/HANDOFF.md`: self-contained summary for the slide builder. Its tables are generated from CSVs by `handoff_tables.py`.
 
 ## Key findings so far (one line each)
 - Spearman(mu_L, P(win)) over all lineups: 0.997 (k=10), 0.991 (k=5); top 20: Kendall 0.90 / 0.86 (`corr_summary.csv`).
-- Top-20 correlation is an inverted U in matchup balance (lowest for clear underdogs: Kendall 0.79 / 0.72), mirroring the disagreement U (`corr_by_balance.csv`).
+- Top-20 correlation is highest in near-even to mildly favoured matchups and lowest for clear underdogs (Kendall 0.79 / 0.72); it resembles, but does not mirror, the disagreement U (`corr_by_balance.csv`).
 - Normal approximation error: mean 0.0008-0.0010, max 0.010; its argmax equals the simulated pick in 1,477-1,478 of 1,500 decisions (`corr_normal_approx.csv`).
 - Probit: mean alone R^2 median 0.997 / 0.987; SD explains 85-91% of the remainder (`corr_probit.csv`).
 - When picks differ: 1.3 / 2.6 expected pts given up; SD moves in the theory direction in 97.9% / 99.3%; win-prob pick always in top 5 by expected points (`corr_picks_differ.csv`).
 - Drift: 7 of 97 drafted players (7.2%) have p < 0.05 for a first- vs second-half mean change, 0 after BH; pool 44 of 298 (14.8%), 0 after BH (`ns_drift_summary.csv`).
 - Estimator changes the points pick in 61% (last15) / 41% (ewma10) of decisions at k=10, 88% / 68% at k=5, versus 5-14% for objective choice (`ns_estimator_changes_pick.csv`).
 - With recency estimators win prob still changes a minority of decisions; gain when differ +0.18-0.19 pts (k=10), but +1.04 pts at k=5 with last15, driven by favourites benching Jokić (recent avail 0.53) (`ns_recency_exp1.csv`, `ns_recency_top_gains.csv`).
-- Backtest Jan 19-25: Brier at k=10 season 0.199, last15 0.204, ewma10 0.181 (coin flip 0.25); season over-predicts lineup totals by +18 (k=10); 90% intervals cover 71-85% (lineups), 81-87% (players): variance understated (`ns_backtest_*.csv`).
+- Backtest Jan 19-25: Brier at k=10 season 0.198, last15 0.204, ewma10 0.181 (coin flip 0.25); season over-predicts lineup totals by +18 (k=10); 90% intervals cover 71-85% (lineups), 81-87% (players): variance understated (`ns_backtest_*.csv`).
 - Real-data convergence slope -0.508; CRN cuts variance of a lineup difference ~3.8x (`convergence_real_summary.csv`).
 - Sensitivity: SD x0.75 -> x1.5 lowers disagreement 12.3% -> 8.3% (k=10) and the gain when they differ 0.20 -> 0.10 pct. pts; more noise pushes matchups toward even (`sens_summary.csv`, `sens_balance.csv`).
-- Availability x0.8 roughly halves disagreement (9.5% -> 5.7% k=10; 9.0% -> 3.8% k=5) and cuts the gain by about two thirds: the most influential input (`sens_summary.csv`).
+- Availability x0.8 cuts disagreement by 40-58% (9.5% -> 5.7% k=10; 9.0% -> 3.8% k=5) and cuts the gain by about two thirds: the most influential input (`sens_summary.csv`).
 - Teammate shock rho = 0.1, 0.2: no measurable change (k=10 differ 9.9%, 9.5% vs 9.5%) (`sens_summary.csv`).
 - Teammate pairs: 10-man lineups have 1.32 NBA-teammate pairs on average (82% have >= 1), 5-man 0.34; cross pairs with the opponent 2.62 / 0.70 (`teammate_pairs.csv`). The shock raises lineup SD by only +0.5% / +1.0% (rho 0.1 / 0.2, k=10) and cancels in the difference (mean change 0.0%) (`teammate_sd_effect.csv`). The "few teammates" explanation was wrong and has been replaced.
 - Jokić: last15 k=5 gain when differ +1.04 overall, +0.56 (0.41-0.74) without decisions where he is in either pick, +2.32 with him; he supplies 61% of the total gain (season 13%, ewma10 17%) (`ns_jokic_check.csv`).
@@ -88,4 +97,4 @@ Last updated: Dec 16, 2026 (follow-ups: CLAUDE.md count, teammate-pair check, Jo
 - **rho explanation checked and replaced** (not "few teammates": 82% of 10-man lineups have one or more pairs). The SD effect uses an unclipped-score covariance formula, tested against the simulator to within 5%.
 - **Variant detail CSVs are committed** (~2.4 MB each, 12 files) so that every number traces to a file. Delete them from git if size matters. They are reproducible with `run_final.sh`.
 - Commit 41c898d "pre final-stretch" (adds report/draft_report.pdf) was already on the branch base. It is yours and harmless.
-- Nothing was pushed or merged.
+- The branch `final-stretch` was pushed to origin on Dec 16 at your request. Nothing was merged into main.

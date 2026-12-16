@@ -66,7 +66,7 @@ Source: `outputs/corr_summary.csv` (mean over decisions, league-bootstrap CI; P1
   ((1 - 0.86) / 2). For the worst 10% of decisions it is 0.78 and 0.70.
 - This is not Monte Carlo noise. On the top 20, the selection-run and
   independent evaluation-run P(win) have Spearman 0.996-0.997 with each other.
-  The top-20 correlations are nearly identical on the evaluation run (0.968
+  The top-20 correlations are nearly identical on the evaluation run (0.967
   and 0.945).
 
 ![Figure C1](../outputs/corr_example.png)
@@ -76,7 +76,8 @@ decision with the largest held-out gain, a rule fixed before plotting). Each
 dot is one of 286 lineups, coloured by its SD. P(win) rises almost
 monotonically with expected points. Near the top, lineups with similar means
 are separated by their SD. Here the underdog's win-probability pick has
-almost the same mean as the points pick but a higher SD (99.4 vs 92.2).*
+almost the same mean as the points pick but a higher SD (99.4 vs 92.2;
+`outputs/corr_decisions.csv`).*
 
 ### 2. The correlation dips in lopsided matchups, mirroring where the picks disagree
 
@@ -88,7 +89,7 @@ Source: `outputs/corr_by_balance.csv`; figure `outputs/corr_by_balance.png`.
 | 0.2-0.4 | 295 | 21 | 0.973 (0.970, 0.975) | 0.898 (0.891, 0.905) | 333 | 31 | 0.934 (0.926, 0.940) | 0.825 (0.814, 0.835) |
 | 0.4-0.6 | 316 | 9 | 0.992 (0.991, 0.993) | 0.962 (0.957, 0.966) | 296 | 5 | 0.980 (0.977, 0.983) | 0.927 (0.920, 0.934) |
 | 0.6-0.8 | 295 | 17 | 0.993 (0.991, 0.994) | 0.961 (0.957, 0.966) | 333 | 21 | 0.987 (0.984, 0.989) | 0.946 (0.939, 0.952) |
-| 0.8-1.0 | 297 | 56 | 0.967 (0.962, 0.971) | 0.886 (0.875, 0.897) | 269 | 28 | 0.948 (0.939, 0.957) | 0.852 (0.835, 0.868) |
+| 0.8-1.0 | 297 | 56 | 0.967 (0.962, 0.971) | 0.886 (0.875, 0.897) | 269 | 28 | 0.948 (0.939, 0.957) | 0.851 (0.835, 0.868) |
 
 ![Figure C2](../outputs/corr_by_balance.png)
 
@@ -96,13 +97,17 @@ Source: `outputs/corr_by_balance.csv`; figure `outputs/corr_by_balance.png`.
 matchup balance. Left: all candidate lineups. Right: the 20 lineups with the
 highest expected points. 95% CIs from the league bootstrap.*
 
-Near the decision, the correlation is an inverted U: highest in even
-matchups and lowest for clear underdogs and clear favourites. This is the
-mirror image of the U-shape in how often the picks disagree (Figure 1,
-`outputs/exp1_balance.png`). Over all lineups the correlation instead rises
-steadily with balance. That pattern is mostly an artefact: when our team is a
-big favourite, almost every lineup has P(win) near 1, so the ranking is
-compressed. The top-20 panel is the relevant one for the decision.
+Near the decision, the correlation is highest in near-even to mildly
+favoured matchups (0.4-0.8) and lowest for clear underdogs, with clear
+favourites in between. This resembles the U-shape in how often the picks
+disagree (Figure 1, `outputs/exp1_balance.png`) but is not its mirror image.
+Disagreement is also lowest near even, but at 10 starters clear favourites
+have the most disagreements (56) while keeping a higher top-20 correlation
+(0.967) than clear underdogs (40 disagreements, 0.912). Over all lineups the
+correlation rises with our team's P(win) (at 10 starters it flattens for
+favourites). One possible reason, not tested here: for a big underdog many
+weak lineups have P(win) near 0, so their ranking is compressed and noisy.
+The top-20 panel is the relevant one for the decision.
 
 ### 3. A two-number summary (mean and SD) almost completely determines P(win)
 
@@ -112,7 +117,7 @@ Source: `outputs/corr_normal_approx.csv`, `outputs/corr_summary.csv`.
 |---|---|---|
 | Lineups checked | 429,000 | 1,930,500 |
 | Mean absolute error of the normal approximation | 0.0008 | 0.0010 |
-| 99th percentile of absolute error | 0.0032 | 0.0046 |
+| 99th percentile of absolute error | 0.0032 | 0.0045 |
 | Maximum absolute error | 0.0063 | 0.0102 |
 | Decisions where the approximation's best lineup = the simulated win-probability pick | 1,477 of 1,500 | 1,478 of 1,500 |
 
@@ -132,8 +137,9 @@ or correlated, which a normal formula cannot capture.
 | Partial R^2 of SD: share of what the mean leaves unexplained (median) | 0.85 | 0.91 |
 
 The mean alone explains about 99% of the variation in probit(P(win)) across
-lineups. The SD explains most of the remaining 1%, and that 1% is exactly
-where the two picks differ.
+lineups. The SD explains most of the remaining 1% across all lineups. This
+fit does not show that the residual matters near the top; Section 5 shows
+that directly, on the two picks.
 
 *Caveat for the write-up.* The sign of the SD coefficient in these linear fits
 agrees with theory in only 62% (10 starters) and 51% (5 starters) of
@@ -161,7 +167,8 @@ points:
 
   (dP/dsigma_L) / (dP/dmu_L) = -(d/s) x (sigma_L / s).
 
-So one point of extra SD is worth (d/s)(sigma_L/s) points of expected total.
+So one point of extra SD is worth -(d/s)(sigma_L/s) points of expected
+total: positive for underdogs (d < 0), negative for favourites (d > 0).
 This rate is zero in an even matchup (d = 0) and grows in proportion to
 |d/s|, the matchup's z-score. In an even matchup no change in SD can make up
 for giving up expected points, so the two picks agree. The further the
@@ -178,12 +185,14 @@ disagreement is most common.
 
 ### 5. When the picks differ: what is traded
 
-Source: `outputs/corr_picks_differ.csv` (league-bootstrap CIs). "Underdog"
+Source: `outputs/corr_picks_differ.csv` (league-bootstrap CIs; the held-out gain
+CI of the two "all" rows is quoted from `outputs/exp1_leagues_summary.csv`, the
+headline bootstrap, so it matches the other sections). "Underdog"
 means the points pick's expected total is below the opponent's (z < 0).
 
 | Starters | Side | Decisions | Expected points given up | Change in SD (win-prob pick minus points pick) | Held-out gain in P(win) (pct. pts) | SD moved in the direction theory predicts |
 |---|---|---|---|---|---|---|
-| 10 | all | 143 | 1.30 (0.95, 1.70) | +0.16 (-0.96, +1.30) | +0.18 (+0.14, +0.21) | 97.9% |
+| 10 | all | 143 | 1.30 (0.95, 1.70) | +0.16 (-0.96, +1.30) | +0.18 (+0.14, +0.22) | 97.9% |
 | 10 | favourite | 79 | 1.39 (0.96, 1.94) | -3.02 (-3.64, -2.45) | +0.14 (+0.10, +0.17) | 96.2% |
 | 10 | underdog | 64 | 1.20 (0.72, 1.69) | +4.07 (+3.38, +4.79) | +0.22 (+0.16, +0.29) | 100% |
 | 5 | all | 135 | 2.62 (1.97, 3.29) | +0.84 (-0.88, +2.48) | +0.34 (+0.25, +0.43) | 99.3% |
@@ -192,11 +201,13 @@ means the points pick's expected total is below the opponent's (z < 0).
 
 - The win-probability pick gives up very little expected points: 1.3 points
   on average with 10 starters (largest 8.9) and 2.6 with 5 (largest 10.1).
-  That is a tiny fraction of a weekly total of roughly 1,300.
+  That is a tiny fraction of the mean weekly total, 1,266 points at 10
+  starters (`outputs/corr_picks_differ.csv`; total: `outputs/exp1_leagues_detail.csv`, Opp_Mean).
 - It never strays far from the points pick. It is the 2nd-best lineup by
   expected points in the median decision, and it is always in the top 5
-  (`Pwin_Pick_Rank_Pts_*` columns).
-- The derivation's sign prediction holds in 98-99% of the disagreements.
+  (`Pwin_Pick_Rank_Pts_*` columns of `outputs/corr_picks_differ.csv`).
+- The derivation's sign prediction holds in 98-99% of the disagreements
+  (`outputs/corr_picks_differ.csv`).
   Favourites switch to a lower-SD lineup (-3.0 points of SD at k = 10) and
   underdogs to a higher-SD one (+4.1). Pooled over both sides, the average
   SD change is close to 0, because the two cancel out.
@@ -204,7 +215,7 @@ means the points pick's expected total is below the opponent's (z < 0).
 ## Interpretation (for the report)
 
 Expected points and win probability are very strongly but not perfectly
-related. Across all lineups the rank correlation is above 0.99, so for most
+related (`outputs/corr_summary.csv`, `outputs/corr_by_balance.csv`). Across all lineups the rank correlation is above 0.99, so for most
 of the 286 (or 1,287) lineups the two criteria rank them the same way. Near
 the top the relationship loosens (Kendall 0.86-0.90). In lopsided matchups it
 loosens further (top-20 Kendall 0.72-0.79 for clear underdogs). A normal

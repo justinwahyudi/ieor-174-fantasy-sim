@@ -17,10 +17,15 @@ this matters (details in `results_nonstationarity.md`):
   (14.8%). No player survives a Benjamini-Hochberg correction, and the test
   only has power against changes of several points per game
   (`outputs/ns_drift_summary.csv`).
-- **Availability is the least stable input.** Recent availability
-  correlates only 0.58 (last 15 games) and 0.78 (EWMA, half-life 10) with the
-  full-season value, compared with 0.94 and 0.98 for the mean
-  (`outputs/ns_estimates_summary.csv`).
+- **Availability is the least stable input, but part of that is sampling
+  noise.** Recent availability correlates 0.58 (last 15 games) and 0.78
+  (EWMA, half-life 10) with the full-season value, compared with 0.94 and
+  0.98 for the mean (`outputs/ns_estimates_summary.csv`). A share over 15
+  games is much noisier than a 15-game mean, so this comparison alone does
+  not prove that availability changed; we did not compute a benchmark for
+  stationary availability. Single cases are clear: Jokić's availability fell
+  from 0.82 to 0.53 after a late-December injury
+  (`outputs/ns_estimates_drafted.csv`).
 - **The choice of estimator changes decisions far more often than the
   choice of objective.** Recency weighting changes the points pick in 41-61%
   of decisions with 10 starters (68-88% with 5). Win probability vs expected
@@ -35,12 +40,13 @@ this matters (details in `results_nonstationarity.md`):
   reliably (`outputs/ns_backtest_*.csv`).
 
 **Consequence.** Our headline numbers (how often the picks differ, and the
-gain) are conditional on the player model. They are fairly robust to the
-estimator at 10 starters (gain when the picks differ is +0.18 to +0.19 pts
-for all three estimators). At 5 starters the gain depends on the estimator:
+gain) are conditional on the player model. At 10 starters the gain when
+the picks differ is robust to the estimator (+0.18 to +0.19 pct. pts for all
+three), but the share of decisions that differ is not (9.5% with season
+estimates, 5.5% with EWMA; `outputs/ns_recency_exp1.csv`). At 5 starters the gain depends on the estimator:
 +0.34 pts with season estimates, +1.04 with last15. Most of the +1.04
 comes from one player: decisions involving Nikola Jokić (recent
-availability 0.53) supply 61% of the total gain, and without them the gain
+availability 0.53, `outputs/ns_estimates_drafted.csv`) supply 61% of the total gain, and without them the gain
 is +0.56 (`outputs/ns_jokic_check.csv`). Which estimator gives
 better forecasts is a separate question that one backtest week cannot settle
 (see (c)).

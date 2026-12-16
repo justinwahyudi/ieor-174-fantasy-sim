@@ -78,6 +78,12 @@ python -m fantasy_experiment.run_sensitivity                  # outputs/sens_sum
 python -m fantasy_experiment.teammate_pairs                   # outputs/teammate_pairs*.csv, teammate_sd_effect.csv
 python -m fantasy_experiment.jokic_check                      # outputs/ns_jokic_check.csv
 
+# Verification and packaging (Dec 16; read saved outputs except repro_check)
+python -m fantasy_experiment.verify_numbers   # audit every number in final_report_drafts/*.md -> verification_report.md table, outputs/verification_numbers.csv
+python -m fantasy_experiment.repro_check      # re-run league 1 of Exp 1 and SD x 1.5 from scratch (~25 min) -> outputs/repro_check.csv
+python -m fantasy_experiment.make_figures     # final_report_drafts/figures/fig1-5 PNGs
+python -m fantasy_experiment.handoff_tables   # fill the tables in final_report_drafts/HANDOFF.md from the CSVs
+
 # Convergence and common random numbers on real data (~1 min)
 python -m fantasy_experiment.convergence_real                 # outputs/convergence_real*.{csv,png}
 ```

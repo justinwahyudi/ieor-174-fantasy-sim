@@ -1,0 +1,4 @@
+Check,Rows,Columns,Same_Shape_And_Columns,Mismatched_Cells,Max_Abs_Diff,Exact_Match
+"Experiment 1, league 1 (exp1_leagues_detail.csv, League == 1)",60,26,True,0,0.0,True
+"SD x 1.5, all 50 leagues (variant_sd150_detail.csv)",3000,32,True,0,0.0,True
+"SD x 1.5, all 50 leagues (variant_sd150_summary.csv)",2,21,True,0,0.0,True

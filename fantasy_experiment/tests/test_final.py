@@ -267,3 +267,38 @@ class TestJokicCheck(unittest.TestCase):
         r = subset_summary(d[~in_either_pick(d, "A")], np.array([1, 2]), 2, n_boot=200)   # league 1 empty
         self.assertEqual((r["Decisions"], r["Differ"]), (1, 0))
         self.assertTrue(np.isnan(r["Gain_When_Differ"]))
+
+
+class TestVerification(unittest.TestCase):
+    def test_number_extraction(self):
+        from fantasy_experiment.verify_numbers import numbers
+        got = [d for d, *_ in numbers("Picks differ in 9.5% (k = 10, `x_10.csv`) on Jan 12-18, 2026; "
+                                      "gain +0.18 (0.14-0.22), T5 wins, last15 SD x 1.5, 1,287 lineups")]
+        self.assertEqual(got, ["9.5%", "+0.18", "0.14", "0.22", "1,287"])
+
+    def test_match_tolerance(self):
+        import pandas as pd
+        from fantasy_experiment import verify_numbers as vn
+        vn._cache["__t.csv"] = None
+        arr = np.array(sorted([0.0953, 9.53, 0.0953, 9.53]))
+        vn._cache["__t.csv"] = (arr, np.array(["a", "100x a", "abs a", "100|x| a"], dtype=object), 1)
+        orig = vn.OUT
+        try:
+            self.assertIsNotNone(vn.match(9.5, 1, ["__t.csv"]))      # 9.53 -> 9.5
+            self.assertIsNone(vn.match(9.6, 1, ["__t.csv"]))
+            self.assertIsNotNone(vn.match(0.095, 3, ["__t.csv"]))
+        finally:
+            vn.OUT = orig
+            del vn._cache["__t.csv"]
+
+    def test_repro_compare(self):
+        import pandas as pd
+        from fantasy_experiment.repro_check import compare
+        a = pd.DataFrame({"x": [1.0, 2.0], "y": ["p", "q"], "Tag": ["t1", "t1"]})
+        b = a.copy()
+        b["Tag"] = "t2"
+        self.assertTrue(compare(a, b, "same", drop=("Tag",))["Exact_Match"])
+        b.loc[1, "x"] = 2.0000001
+        r = compare(a, b, "diff", drop=("Tag",))
+        self.assertFalse(r["Exact_Match"])
+        self.assertEqual(r["Mismatched_Cells"], 1)

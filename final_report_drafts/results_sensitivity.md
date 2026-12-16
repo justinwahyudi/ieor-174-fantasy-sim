@@ -73,7 +73,7 @@ differ; bottom row: held-out gain when they differ; one column per factor;
 
 ## Interpretation
 
-1. **The main conclusion holds in every setting.** The two objectives pick
+1. **The main conclusion holds in every setting** (`outputs/sens_summary.csv`). The two objectives pick
    the same lineup in about 88-96% of decisions. When they differ, the
    held-out gain is positive, with every CI above zero, and no point
    estimate exceeds half a percentage point of win probability (largest:
@@ -86,7 +86,7 @@ differ; bottom row: held-out gain when they differ; one column per factor;
    -(d/s)(sigma_L/s), where d = mu_L - mu_O and s is the SD of the score
    difference. A larger SD (or the extra Bernoulli variance from lower
    availability) increases s, which shrinks d/s and moves every matchup
-   toward a coin flip. Table S3 confirms this. As the SD multiplier goes
+   toward a coin flip. Table S3 (`outputs/sens_balance.csv`) confirms this. As the SD multiplier goes
    from 0.75 to 1.5, the mean distance of P(win) from 0.5 falls from 0.261 to
    0.211 (k=10), and the share of near-even matchups rises from 18.9% to
    26.7%. In near-even matchups, variance is worth almost nothing, so the
@@ -94,8 +94,9 @@ differ; bottom row: held-out gain when they differ; one column per factor;
    lopsided, so the underdog needs variance more and the favourite is
    hurt by it more.
 
-3. **Availability is the most influential input.** Cutting every player's
-   availability by 20% roughly halves the disagreement rate (9.5% to 5.7% at
+3. **Availability is the most influential input** (`outputs/sens_summary.csv`,
+   `outputs/sens_balance.csv`). Cutting every player's
+   availability by 20% cuts the disagreement rate by 40-58% (9.5% to 5.7% at
    k=10; 9.0% to 3.8% at k=5). It cuts the gain when the picks differ by
    about two thirds (0.18 to 0.05; 0.34 to 0.12 pct. pts). Lower
    availability shrinks every team's expected total, and with it the
@@ -130,9 +131,9 @@ differ; bottom row: held-out gain when they differ; one column per factor;
      for unclipped scores and checked against the simulator in a unit
      test), it raises a lineup's SD by +0.5% on average at rho = 0.1 and
      +1.0% at rho = 0.2 (10 starters). The largest increase in any lineup
-     is +3.4% (`outputs/teammate_sd_effect.csv`).
+     is +3.4% at 10 starters and +3.7% at 5 (`outputs/teammate_sd_effect.csv`).
    - **It cancels in the score difference.** Our lineup and the opponent's
-     share 2.62 cross pairs on average, about as many as their combined
+     share 2.62 cross pairs on average (`outputs/teammate_pairs.csv`), about as many as their combined
      within-lineup pairs (1.32 + 1.32). Within pairs raise the variance of
      the difference and cross pairs lower it. The SD of the difference
      changes by 0.0% on average (mean absolute change 0.35% at rho = 0.1,
@@ -143,9 +144,10 @@ differ; bottom row: held-out gain when they differ; one column per factor;
    Table S1, so the picks barely move. Two caveats: rho is a common shock
    with positive correlation only (real teammates can also compete for
    shots), and absences stay independent. Streaky absences, which the
-   backtest suggests are more important, are not tested here.
+   backtest's understated variance points to as a plausible cause, are not tested here.
 
-5. **SD x 1.5 at k=10 is not monotone** (8.1% to 8.3% from 1.25 to 1.5),
+5. **SD x 1.5 at k=10 is not monotone** (8.1% to 8.3% from 1.25 to 1.5;
+   `outputs/sens_summary.csv`),
    but the change is far inside the CIs. Read the trend, not single steps.
 
 ## Caveats

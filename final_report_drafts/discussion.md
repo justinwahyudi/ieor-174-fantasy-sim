@@ -13,7 +13,8 @@ come from the files cited; see `results_*.md` for the tables.*
 - **Common random numbers (CRN).** Every lineup in a league is scored on the
   same simulated weeks. On real data this cuts the variance of a
   lineup-versus-lineup difference about 3.8-fold compared with independent
-  runs, for the same n (`outputs/convergence_real_summary.csv`).
+  runs, for the same n, in the one matchup we checked (T5 vs T4, 10
+  starters; `outputs/convergence_real_summary.csv`).
 - **Held-out evaluation.** Taking the best of hundreds of noisy estimates and
   reporting that same estimate overstates it (winner's curse). One run
   chooses the pick and an independent run measures its gain.
@@ -23,23 +24,26 @@ come from the files cited; see `results_*.md` for the tables.*
   share rosters and simulated weeks.
 - **Changing one thing at a time.** Every follow-up run (recency estimators,
   backtest week, sensitivity, teammate correlation) keeps the Experiment 1
-  rosters and random-number streams and changes only the player model. Any
-  difference is therefore caused by the model change.
+  rosters and random-number streams. The recency, sensitivity and teammate
+  runs change only the player model, so any difference is caused by that
+  change. The backtest also changes the week and its schedule.
 
 ## Challenges
 
 - **Runtime.** Each run scores up to 1,287 lineups per team against 5
   opponents, over 200,000 simulated weeks, in 50 leagues. On a laptop the
-  original code needed roughly 100 minutes per 50-league run with
-  6 processes. We wrote an exact vectorized evaluator (`fastpairs.py`). It
-  builds each lineup's totals once, in the same order of addition, so the
-  results are bit-identical, and it is about 3x faster. Equality with the
+  original code was too slow to run every variant in the time available
+  (run times were observed, not recorded in an output file). We wrote an
+  exact vectorized evaluator (`fastpairs.py`). It builds each lineup's
+  totals once, in the same order of addition, so the results are
+  bit-identical, and it is several times faster. Equality with the
   original was checked on real leagues and in a unit test with many tied
   values.
 - **Selection bias.** Early in-sample gains looked larger than they really
   were. The held-out design fixed this.
 - **Results depend on rosters.** One league gave 7 of 30 disagreements
-  (`outputs/exp1_pairs.csv`). The 50-league average is about 1 in 10. This
+  (`outputs/exp1_pairs.csv`). The 50-league average is about 1 in 10
+  (`outputs/exp1_leagues_summary.csv`). This
   is why we moved to many leagues.
 - **Getting the data.** The stats.nba.com API times out, so the download
   retries.
@@ -48,7 +52,8 @@ come from the files cited; see `results_*.md` for the tables.*
 
 - Expected points and win probability rank lineups almost identically (rank
   correlation above 0.99 across all lineups). Near the top they disagree
-  enough to change about 1 decision in 10.
+  enough to change about 1 decision in 10 (`outputs/corr_summary.csv`,
+  `outputs/exp1_leagues_summary.csv`).
 - A normal approximation with just two numbers, the lineup's mean and SD,
   reproduces the simulated win probability to about 0.1 percentage points.
   The sign of dP/dsigma is -(mu_L - mu_O), and that explains when and why the
@@ -61,13 +66,19 @@ come from the files cited; see `results_*.md` for the tables.*
 
 Yes, on several checks. The simulator matches exact theory (toy z-checks,
 exact weekly mean and SD on real data). CI half-widths shrink like
-1/sqrt(n): the fitted slope is -0.496 on the toy example and -0.508 on real
-data. In-sample and held-out gains behave as the winner's-curse argument
-predicts. The direction of every switch (underdogs add variance, favourites
-remove it) matches the derivative in 98-99% of disagreements. The size of the
+1/sqrt(n): the fitted slope is -0.496 on the toy example
+(`outputs/convergence_summary.csv`) and -0.508 on real data
+(`outputs/convergence_real_summary.csv`). In-sample and held-out gains behave as the winner's-curse argument
+predicts: among differing decisions at 10 starters the in-sample gain
+averages 0.19 pct. pts and the held-out gain 0.18
+(`outputs/exp1_leagues_detail.csv`, Diff vs Holdout_Gain). The direction of every switch (underdogs add variance, favourites
+remove it) matches the derivative in 98-99% of disagreements
+(`outputs/corr_picks_differ.csv`). The size of the
 gain (fractions of a percentage point) is also plausible: the
 win-probability pick is always within the top 5 lineups by expected points,
-and it gives up only 1-3 expected points out of about 1,300.
+and it gives up only 1-3 expected points out of a mean weekly total of
+1,266 at 10 starters (`outputs/corr_picks_differ.csv`,
+`outputs/exp1_leagues_detail.csv`).
 
 ## Software used, and alternatives
 
@@ -85,8 +96,8 @@ and it gives up only 1-3 expected points out of about 1,300.
     and flow models with entities and resources. Our model has no queues or
     time dynamics, just repeated weekly draws, so a spreadsheet-style Monte
     Carlo in code is simpler and far faster to vary.
-  - *Excel with @RISK* would handle one matchup but not 3,000 decisions x
-    1,287 lineups x 200,000 weeks.
+  - *Excel with @RISK* would handle one matchup but not 1,500 decisions x
+    1,287 lineups (5 starters) x 200,000 weeks.
   - *R* would work equally well. We used Python for nba_api.
   - *A closed form.* The normal approximation is nearly exact here, so a
     pure formula would reproduce most results instantly. The simulation is

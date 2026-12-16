@@ -8,7 +8,7 @@ headline, a figure and speaker notes (about 45-60 seconds each).
 ## Slide A: Expected points and win probability agree almost everywhere, except at the top
 
 **Headline:** "Rank correlation above 0.99 overall, but it loosens where the
-decision is made."
+decision is made." (`outputs/corr_summary.csv`)
 
 **Figure:** `outputs/corr_example.png` (one decision, every lineup's expected
 points vs P(win), both picks highlighted). Optionally add
@@ -44,6 +44,7 @@ points vs P(win), both picks highlighted). Optionally add
 
 **Headline:** "Recency weighting changes the best lineup in 41-61% of
 decisions; switching to win probability changes it in 5-14%."
+(`outputs/ns_estimator_changes_pick.csv`, `outputs/ns_recency_exp1.csv`)
 
 **Figure:** a simple bar chart built from `outputs/ns_estimator_changes_pick.csv`
 and `outputs/ns_recency_exp1.csv` (share of decisions whose pick changes:
@@ -57,28 +58,31 @@ second build. Backup: `outputs/ns_drift.png`.
   correlation is 0.58 (last 15) and 0.78 (EWMA) (`ns_estimates_summary.csv`).
 - Points pick changes with the estimator: 61% / 41% (10 starters), 88% / 68%
   (5 starters) (`ns_estimator_changes_pick.csv`).
-- Backtest Jan 19-25 (one real week): Brier 0.199 (season), 0.204 (last 15),
+- Backtest Jan 19-25 (one real week): Brier 0.198 (season), 0.204 (last 15),
   0.181 (EWMA) vs 0.25 for a coin flip. 90% intervals cover only 71-85% of
   real lineup totals (`ns_backtest_brier.csv`, `ns_backtest_totals.csv`).
 
 **Speaker notes:**
 - "You pointed out we assume stationarity. A simple first-half vs
   second-half test finds little evidence of drift in scoring averages. But
-  availability, whether a player plays at all, changes a lot. Jokić's
+  availability, whether a player plays at all, changes a lot
+  (`ns_estimates_drafted.csv`). Jokić's
   availability drops from 0.82 over the season to 0.53 over his last 15
   games."
 - "When we re-estimate with recent games only, the best lineup changes in
-  about half of all decisions. That is several times more often than
+  41-88% of decisions, depending on the estimator and lineup size. That is
+  several times more often than
   switching from expected points to win probability."
 - "Our main finding holds under every estimator: win probability changes a
   minority of decisions, by small amounts. The largest gains appear when a
   star's availability is uncertain: a favourite should bench a coin-flip
   superstar for a steady player. In our data that is mostly one player:
   Jokić decisions supply 61% of the gain at 5 starters, and without them the
-  gain is 0.56 instead of 1.04 points (`ns_jokic_check.csv`)."
+  gain is 0.56 instead of 1.04 percentage points (`ns_jokic_check.csv`)."
 - "In a one-week backtest the forecasts are informative. EWMA did best.
   All models understate the real week-to-week variance, which is our
-  next-biggest limitation: correlated teammates and streaky absences."
+  next-biggest limitation: streaky absences and skewed scores. Teammate
+  correlation as we modelled it is too small to explain it."
 - "Caveat: one week, the same 97 players, so we do not claim one estimator
   is better."
 
@@ -105,13 +109,14 @@ multiplier, availability multiplier, teammate correlation rho).
 **Speaker notes:**
 - "We changed one input at a time on the same 50 leagues."
 - "In every setting the two objectives agree in roughly nine of ten
-  decisions, and the gain when they differ stays below half a point."
+  decisions, and the gain when they differ stays below half a percentage
+  point."
 - "Counter-intuitively, more noise means less disagreement. Extra variance
   pushes every matchup toward a coin flip, and in an even matchup variance
   is worth nothing. That is the same derivative as on the earlier slide.
   The share of near-even matchups rises from 19% to 27% as SD grows."
-- "Availability has the largest effect: 20% less availability roughly
-  halves the disagreement rate. Combined with the non-stationarity
+- "Availability has the largest effect: 20% less availability cuts the
+  disagreement rate by 40-58%. Combined with the non-stationarity
   results, availability is the input to get right."
 - "A modest shared shock between teammates changed nothing measurable.
   Most lineups do have teammates, but the shock adds about 1% to a lineup's
