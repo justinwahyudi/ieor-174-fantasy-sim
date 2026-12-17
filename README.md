@@ -1,7 +1,25 @@
 # Fantasy Basketball Roster Decisions with Monte Carlo Simulation
 
-INDENG 174 course project. Question: does choosing a weekly lineup by simulated
-win probability give different decisions than choosing by expected points?
+INDENG 174 (UC Berkeley) course project. In head-to-head fantasy basketball, a
+manager chooses a weekly lineup to beat one opponent; most tools rank lineups by
+expected fantasy points, but the real goal is to win the week. Using Monte Carlo
+simulation on 2025-26 NBA game logs, this project asks whether choosing a lineup
+by simulated win probability gives different decisions than choosing by expected points.
+
+**Final report: [report/final_report.pdf](report/final_report.pdf)** (markdown:
+[report/final_report.md](report/final_report.md); draft report:
+[report/draft_report.md](report/draft_report.md)).
+
+## Key findings
+
+From the Summary of the final report:
+
+- **The two rules agree about 9 times in 10.** They pick different lineups in 9.5% of decisions with 10 starters and 9.0% with 5. When they differ, the win-probability pick gains +0.18 and +0.34 percentage points of win probability on independent (held-out) simulations, with CIs above zero (Section 5).
+- **Expected points and win probability are almost perfectly correlated** (rank correlation 0.997 and 0.991 across all lineups), but the relationship loosens among the top lineups and in lopsided matchups. A normal approximation explains why: extra variance helps an underdog and hurts a favourite, and is worth nothing in an even matchup (Section 6).
+- **Which data you trust matters more than which objective you use.** Re-estimating player inputs from recent games changes the best lineup in 41-88% of decisions, against 5-14% for switching the objective. A backtest on the following real week shows the forecasts are informative but overconfident (Section 7).
+- **More noise makes the two rules agree more, not less**, the opposite of what the draft report predicted; availability is the most influential input (Section 8). Teammate correlation of 0.1-0.2 changes nothing measurable.
+
+Built with Python (numpy, pandas, matplotlib, nba_api).
 
 ## Setup
 
@@ -37,11 +55,11 @@ python -m fantasy_experiment.league_rosters --week-start 2026-01-12 --week-end 2
 python -m fantasy_experiment.exp1_balance       # breakdown by matchup balance: outputs/exp1_balance.{csv,png} (seconds; reads the 50-league output)
 # any script takes --starters K (default 10); run_exp1_leagues takes several, e.g. --starters 10 5
 
-# tests
+# tests (45 tests)
 python -m unittest discover -s fantasy_experiment/tests -t .
 ```
 
-### Final-report analyses (branch `final-stretch`)
+### Final-report analyses
 
 All of these re-use the 50 Experiment 1 leagues (seed 42, one child generator
 per league, same drafts). `--workers` runs leagues in parallel and gives
@@ -105,9 +123,12 @@ simulated estimate inside its 95% CI of that value.
 | `simulation.py` | Toy-stage functions: player and team simulation, theory, win probability |
 | `toy_data.py`, `run_matchup.py`, `convergence_plot.py` | Toy Stages 1-4 and the convergence check |
 | `fantasy_experiment/` | Real experiment: data prep, availability model, lineups, Experiment 1 (see its files' docstrings) |
-| `notebooks/` | Exploration only; keep real logic in `.py` files |
 | `data/` | Small cleaned data; large raw data is git-ignored |
 | `outputs/` | Figures and tables for the report |
+| `report/` | Draft report and final report |
+| `final_report_drafts/` | Section drafts, figures, verification report and `HANDOFF.md` used to build the report |
+| `run_final.sh` | Runs every final-report simulation |
+| `STATUS.md` | Work log |
 | `CLAUDE.md` | Project context and working rules for Claude Code |
 
 ## Model and experiment design
@@ -259,4 +280,5 @@ generators from it, one per league. Results are identical on every run.
 - [x] Convergence and CRN check on real data (outputs/convergence_real*)
 - [ ] Experiment 2 (waiver add): not done, listed as next steps
 - [x] Draft report (Nov 30)
-- [ ] Final report + video (Dec 16): drafts of the new sections in final_report_drafts/
+- [x] Final report (Dec 16): `report/final_report.pdf`
+- [ ] Video presentation
