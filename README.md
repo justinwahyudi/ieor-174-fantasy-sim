@@ -21,6 +21,10 @@ From the Summary of the final report:
 
 Built with Python (numpy, pandas, matplotlib, nba_api).
 
+## AI assistance
+
+This project was developed with AI assistance. Claude Code (Anthropic) wrote and ran most of the code and analysis scripts under my direction, and Claude helped draft and assemble the report and presentation. I chose the question and the model, directed the experiments and follow-up analyses (including responses to presentation feedback), reviewed the results, and am responsible for the final content. Commits co-authored by Claude are marked in the git history.
+
 ## Setup
 
 ```
@@ -129,7 +133,6 @@ simulated estimate inside its 95% CI of that value.
 | `final_report_drafts/` | Section drafts, figures, verification report and `HANDOFF.md` used to build the report |
 | `run_final.sh` | Runs every final-report simulation |
 | `STATUS.md` | Work log |
-| `CLAUDE.md` | Project context and working rules for Claude Code |
 
 ## Model and experiment design
 
